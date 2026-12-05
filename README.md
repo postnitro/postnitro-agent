@@ -308,11 +308,15 @@ A post must have **either** a `--design-id` **or** non-empty `--post-content`. H
 
 `schedule list` takes an optional `--accounts <id,id>` filter. It filters **posts**, not the accounts inside them: a post targeting LinkedIn and Instagram is returned when you filter by either, and it still reports both. Unknown IDs match nothing rather than erroring.
 
+`schedule list` and `schedule get` take `--with-analytics`, which adds `analytics` to each account: its tracking status and `latest`, the post's lifetime totals from the newest daily snapshot (impressions, reach, views, likes, comments, shares, saves, clicks, …). Latest numbers only, not a day-by-day trend. A `null` metric means the platform doesn't report it, not zero; `analytics` is `null` for an account with nothing collected yet, such as a post that isn't published.
+
 **Manage schedules**
 ```bash
 postnitro schedule list --from "2026-01-01" --to "2026-12-31"
 postnitro schedule list --from "2026-01-01" --to "2026-12-31" --accounts "<id>,<id>"  # only posts hitting these accounts
+postnitro schedule list --from "2026-01-01" --to "2026-12-31" --with-analytics        # with each account's latest analytics
 postnitro schedule get <id>
+postnitro schedule get <id> --with-analytics
 postnitro schedule update <id> ...same flags as create...   # REPLACES state — send the full intended body
 postnitro schedule delete <id> --yes
 ```
@@ -679,7 +683,7 @@ postnitro carousel output <embedPostId>                               # Get outp
 postnitro schedule create --status SCHEDULED --scheduled-at "<iso>" --design-id <id> \
   --selected-accounts '["<id>"]' --linkedin-post-settings '{"postType":"document","postTitle":"..."}' \
   --post-content '{"common":"caption"}'
-postnitro schedule list --from "<date>" --to "<date>"                 # List (add --accounts "<id>,<id>" to filter)
+postnitro schedule list --from "<date>" --to "<date>"                 # List (add --accounts "<id>,<id>" to filter, --with-analytics for analytics)
 postnitro schedule get <id>                                           # Get one
 postnitro schedule delete <id> --yes                                  # Delete
 

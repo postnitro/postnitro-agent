@@ -486,6 +486,26 @@ export interface ScheduledPostRequest {
   postSettings?: ReelPostSettings;
 }
 
+/**
+ * One daily snapshot of a published post's lifetime totals on one account. A null metric
+ * means the platform doesn't report it, never zero.
+ */
+export interface PostAnalyticsSnapshot {
+  /** The UTC day the snapshot is for, YYYY-MM-DD. */
+  date: string;
+  /** ISO-8601 time it was collected. */
+  collectedAt: string;
+  metrics: Record<string, number | null>;
+}
+
+/** A post's analytics on one account, returned with `withAnalytics`. */
+export interface AccountAnalytics {
+  /** pending, tracking, paused, completed or failed; null once tracking has ended. */
+  trackingStatus: string | null;
+  /** The newest snapshot, or null when none has been collected yet. */
+  latest: PostAnalyticsSnapshot | null;
+}
+
 export interface ScheduledPost {
   id: string;
   designId: string | null;
@@ -514,6 +534,8 @@ export interface ScheduledPost {
     errorMessage: string | null;
     status: string;
     publishedAt: string | null;
+    /** Only with `withAnalytics`: null when the account has nothing collected or tracked. */
+    analytics?: AccountAnalytics | null;
   }>;
   createdAt: string;
   updatedAt: string;

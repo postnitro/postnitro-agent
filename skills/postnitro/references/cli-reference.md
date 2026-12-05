@@ -182,7 +182,7 @@ postnitro social disconnect <id> --yes # destructive
 ## schedule
 
 ```
-postnitro schedule list --from <date> --to <date> [--accounts <id,id>]
+postnitro schedule list --from <date> --to <date> [--accounts <id,id>] [--with-analytics]
 postnitro schedule create --status DRAFT|SCHEDULED --scheduled-at <iso>
                           [--design-id <id>] [--file <json>]
                           [--post-content <json>] [--selected-accounts <json>]
@@ -190,7 +190,7 @@ postnitro schedule create --status DRAFT|SCHEDULED --scheduled-at <iso>
                           [--linkedin-post-settings <json>] [--threads-post-settings <json>]
                           [--facebook-post-settings <json>] [--pinterest-post-settings <json>]
                           [--post-settings <json>]
-postnitro schedule get <id>
+postnitro schedule get <id> [--with-analytics]
 postnitro schedule update <id> ...same flags as create...   # REPLACES state
 postnitro schedule delete <id> --yes
 ```
@@ -199,6 +199,7 @@ postnitro schedule delete <id> --yes
 - `--scheduled-at` must be a **future** ISO-8601 datetime (trailing `Z`).
 - Inline JSON flags override the same field in `--file`.
 - `--accounts <id,id>` (list only) filters by social account — comma-separated IDs from `postnitro social list`. It filters **posts**, not the accounts within them: a post targeting two platforms is returned when you filter by either, and it still reports every account it targets. Unknown IDs match nothing rather than erroring.
+- `--with-analytics` (list and get) adds `analytics` to each account: `trackingStatus` and `latest`, the post's lifetime totals from the newest daily snapshot (`date`, `collectedAt`, `metrics`: impressions, reach, views, likes, reactions, comments, shares, saves, clicks, outboundClicks, engagements; LinkedIn also sends, profileViews, followersGained, premiumCtaClicks; Pinterest also profileViews, followersGained, videoStarts, tenSecondViews, completedViews). Latest numbers only, not a trend. A `null` metric means the platform doesn't report it, not zero; `analytics` is `null` for an account with nothing collected yet.
 - `--post-settings` carries a reel's audio (`{"backgroundMusicId":"..."}`) and is **optional**: when omitted, the reel takes the audio the attached design was made with, if any. `audioId` must be an audio ID in your workspace. A reel runs as long as its design, so there's no length to set; a `videoDuration` sent is ignored.
 
 ## generate-and-schedule

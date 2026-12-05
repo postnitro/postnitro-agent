@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`--with-analytics`** on `schedule list` and `schedule get` adds each account's latest analytics as `analytics`: its tracking status and the post's lifetime totals from the newest daily snapshot. Latest numbers only, not a trend.
+
 ## [1.6.0] - 2026-11-01
 
 Videos come animated and as long as their motion takes; posts made through the API can be read back and edited in place.
