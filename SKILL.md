@@ -1,6 +1,6 @@
 ---
 name: postnitro
-description: Create on-brand social media carousels, single-image posts, and short videos, and schedule them to LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest from a single command. Turn a topic, article, or X thread into a finished multi-slide post, image, or video (with an optional audio track) — or import your own content — then publish or draft it automatically. Fully scriptable (JSON in, JSON out), so an AI agent can run the entire create-to-schedule workflow. Use this skill whenever the user wants to create a carousel, image post, video, reel, slide post, or multi-slide content, repurpose an article, blog post, or X thread into slides or a video, or automate and schedule social media posts. Use it to create and schedule content through PostNitro, not as a general social-media strategy advisor. Requires a PostNitro API key.
+description: Create on-brand social media carousels, single-image posts, and short videos, and schedule them to LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest from a single command. Turn a topic, article, or X thread into a finished multi-slide post, image, or video (with an optional audio track) — or import your own content — then publish or draft it automatically. Fully scriptable (JSON in, JSON out), so an AI agent can run the entire create-to-schedule workflow. Use this skill whenever the user wants to create a carousel, image post, video, reel, slide post, or multi-slide content, repurpose an article, blog post, or X thread into slides or a video, automate and schedule social media posts, or check how posts published through PostNitro are performing on LinkedIn and Pinterest. Use it to create and schedule content through PostNitro, not as a general social-media strategy advisor. Requires a PostNitro API key.
 homepage: https://postnitro.ai
 metadata: {"openclaw":{"emoji":"🎠","primaryEnv":"POSTNITRO_API_KEY","requires":{"bins":[],"env":["POSTNITRO_API_KEY"]}}}
 ---
@@ -289,7 +289,7 @@ postnitro schedule create --status SCHEDULED --scheduled-at "2026-12-31T13:00:00
   --post-content '{"common":"New carousel 🚀 #remotework"}'
 ```
 
-### Pattern 6: Batch scheduling
+### Pattern 8: Batch scheduling
 ```bash
 DATES=("2026-02-14T09:00:00Z" "2026-02-15T09:00:00Z")
 TOPICS=("Monday motivation 💪" "Tuesday tips 💡")
@@ -300,6 +300,22 @@ for i in "${!DATES[@]}"; do
     --linkedin-post-settings '{"postType":"document","postTitle":"Daily post"}'
 done
 ```
+
+### Pattern 9: See how last week's posts did
+```bash
+postnitro schedule list --from 2026-09-22 --to 2026-09-28 --with-analytics \
+  | jq '.posts[] | {id, publishedAt, accounts: [.accounts[] | {socialAccountId, liveLink,
+      trackingStatus: .analytics.trackingStatus, asOf: .analytics.latest.date,
+      impressions: .analytics.latest.metrics.impressions,
+      reactions: .analytics.latest.metrics.reactions,
+      comments: .analytics.latest.metrics.comments}]}'
+```
+Analytics cover posts PostNitro published to LinkedIn or Pinterest, on the Creator+ and Team+
+plans. Each account's `analytics` is the post's lifetime totals from the newest daily snapshot,
+not a day-by-day trend; LinkedIn reports about a day behind, Pinterest about two. `analytics` is
+`null` for an account with nothing collected (not published yet, or another platform), and a
+`null` metric means the platform doesn't report it, never zero. On a plan without analytics the
+command fails with `plan_not_supported`. For one post: `postnitro schedule get <id> --with-analytics`.
 
 ## Content Strategy Tips
 
@@ -387,7 +403,7 @@ postnitro schedule create --status SCHEDULED --scheduled-at "<iso>" --design-id 
 postnitro schedule create --status SCHEDULED --scheduled-at "<iso>" --design-id <id> \
   --selected-accounts '["<pinterestBoardId>"]' --pinterest-post-settings '{"postType":"carousel","title":"...","link":"https://..."}' \
   --post-content '{"pinterest":"caption"}'
-postnitro schedule list --from "<date>" --to "<date>" | get <id> | delete <id> --yes
+postnitro schedule list --from "<date>" --to "<date>" [--with-analytics] | get <id> [--with-analytics] | delete <id> --yes
 
 # One-shot: create + schedule (both take --post-type + AI-image flags)
 postnitro generate-and-schedule --context "topic" --status SCHEDULED --scheduled-at "<iso>" ...
@@ -405,5 +421,6 @@ postnitro import-and-schedule --slides '{"slides":[...]}' --status SCHEDULED --s
 - `--scheduled-at` must be a **future** ISO-8601 datetime (trailing `Z`).
 - `status: SCHEDULED` creates a **live** post that will publish — confirm the time and account with the user, or use `DRAFT` when unsure.
 - Parse stdout as JSON; on failure read `.error.message` from stderr and fix the inputs.
+- To answer "how did my posts do?", read them back with `--with-analytics` (Pattern 9) rather than guessing from publish status.
 - Warn about credit costs before large batches (AI generation is ~2× the cost of import).
 - If the user doesn't specify a platform, suggest LinkedIn (most common carousel use case) and remember PDF carousels post there as `document`.
