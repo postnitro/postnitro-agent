@@ -192,15 +192,21 @@ export class PostNitroClient {
    * `socialAccountIds` filters the posts, not the accounts inside them: a post is
    * returned when it targets at least one of the ids, and it still reports every
    * account it targets. The API takes them comma-separated; omitted means no filter.
+   *
+   * `withAnalytics` adds each account's latest analytics as `analytics`.
    */
   listScheduledPosts(
     fromDate: string,
     toDate: string,
-    socialAccountIds?: string[]
+    socialAccountIds?: string[],
+    withAnalytics?: boolean
   ): Promise<PostNitroApiResponse<ScheduledPost[]>> {
     const query = new URLSearchParams({ fromDate, toDate });
     if (socialAccountIds && socialAccountIds.length > 0) {
       query.set("socialAccountIds", socialAccountIds.join(","));
+    }
+    if (withAnalytics) {
+      query.set("withAnalytics", "true");
     }
     return this.request(`/schedule?${query.toString()}`, { method: "GET" });
   }
@@ -209,8 +215,10 @@ export class PostNitroClient {
     return this.request("/schedule", { method: "POST", body: request as unknown as Record<string, unknown> });
   }
 
-  getScheduledPost(scheduledPostId: string): Promise<PostNitroApiResponse<ScheduledPost>> {
-    return this.request(`/schedule/${scheduledPostId}`, { method: "GET" });
+  /** `withAnalytics` adds each account's latest analytics as `analytics`. */
+  getScheduledPost(scheduledPostId: string, withAnalytics?: boolean): Promise<PostNitroApiResponse<ScheduledPost>> {
+    const query = withAnalytics ? "?withAnalytics=true" : "";
+    return this.request(`/schedule/${scheduledPostId}${query}`, { method: "GET" });
   }
 
   updateScheduledPost(scheduledPostId: string, request: ScheduledPostRequest): Promise<PostNitroApiResponse<ScheduledPost>> {

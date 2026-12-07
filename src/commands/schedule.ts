@@ -41,6 +41,9 @@ function addScheduleInputOptions(cmd: Command): Command {
   );
 }
 
+const WITH_ANALYTICS_HELP =
+  "Add each account's latest analytics as `analytics`: the post's lifetime totals from the newest daily snapshot (impressions, reach, likes, comments, …). Posts not published yet get null.";
+
 export function registerScheduleCommands(program: Command): void {
   const schedule = program.command("schedule").description("Manage scheduled posts and drafts");
 
@@ -53,6 +56,7 @@ export function registerScheduleCommands(program: Command): void {
       "--accounts <ids>",
       "Comma-separated social-account IDs to filter by (from `postnitro social list`). Returns posts targeting at least ONE of them; each post still lists all of its accounts. Unknown IDs simply match nothing."
     )
+    .option("--with-analytics", WITH_ANALYTICS_HELP, false)
     .action(
       action(async (opts, cmd: Command) => {
         const client = await getClient(cmd);
@@ -60,7 +64,7 @@ export function registerScheduleCommands(program: Command): void {
           typeof opts.accounts === "string"
             ? opts.accounts.split(",").map((id: string) => id.trim()).filter(Boolean)
             : undefined;
-        const response = await client.listScheduledPosts(opts.from, opts.to, socialAccountIds);
+        const response = await client.listScheduledPosts(opts.from, opts.to, socialAccountIds, opts.withAnalytics);
         const posts = response.data;
         printResult({
           count: posts.length,
@@ -70,7 +74,12 @@ export function registerScheduleCommands(program: Command): void {
             scheduledFor: p.scheduledFor,
             designId: p.designId,
             designName: p.designDetails?.name ?? null,
-            accounts: p.socialAccounts.map((a) => ({ socialAccountId: a.socialAccountId, status: a.status, liveLink: a.liveLink })),
+            accounts: p.socialAccounts.map((a) => ({
+              socialAccountId: a.socialAccountId,
+              status: a.status,
+              liveLink: a.liveLink,
+              ...(opts.withAnalytics ? { analytics: a.analytics ?? null } : {}),
+            })),
             captions: p.postContents.map((c) => ({ platform: c.platform, text: c.text })),
             publishedAt: p.publishedAt,
             errorMessage: p.errorMessage,
@@ -82,10 +91,11 @@ export function registerScheduleCommands(program: Command): void {
   schedule
     .command("get <id>")
     .description("Fetch a single scheduled post by ID")
+    .option("--with-analytics", WITH_ANALYTICS_HELP, false)
     .action(
-      action(async (id: string, _opts, cmd: Command) => {
+      action(async (id: string, opts, cmd: Command) => {
         const client = await getClient(cmd);
-        const response = await client.getScheduledPost(id);
+        const response = await client.getScheduledPost(id, opts.withAnalytics);
         printResult({ post: response.data });
       })
     );
