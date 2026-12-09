@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-09
+
+See how your published posts perform on LinkedIn and Pinterest.
+
 ### Added
 - **`--with-analytics`** on `schedule list` and `schedule get` adds each account's latest analytics as `analytics`: its tracking status and the post's lifetime totals from the newest daily snapshot. Latest numbers only, not a trend.
 - **Agent skill:** its description now covers checking how published posts perform, with a new pattern (See how last week's posts did), the flag in the quick reference, and a tip. The plugin descriptions mention it too.
+
+### Notes
+- Requires the Embed API release with `withAnalytics` on `GET /schedule` and `GET /schedule/:id`.
 
 ## [1.6.0] - 2026-11-01
 
