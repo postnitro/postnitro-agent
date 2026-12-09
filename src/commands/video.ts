@@ -32,7 +32,7 @@ export function registerVideoCommands(program: Command): void {
             "1_same_slides_as_carousel": "VIDEO takes the CAROUSEL slide array — exactly 1 starting_slide first, ≥1 body_slide, exactly 1 ending_slide last",
             "2_one_slide_per_scene": "Each slide becomes a scene in the video, in order",
             "3_animated_by_default": "Every video is animated: by its template's own motion, else the clean style. --motion-style none keeps it still",
-            "4_length_is_automatic": "A video runs as long as its motion takes — there is no length to set. Up to 2:00 renders as MP4; a longer one fails as MP4 but its design is kept (designId, editorUrl) to shorten in the editor",
+            "4_length_is_automatic": "A video runs as long as its motion takes — there is no length to set. Up to the plan's limit (2:00 on Starter, 3:00 on Creator, 5:00 on Creator+, 7:00 on Team, 10:00 on Team+, Agency and Enterprise) it renders as MP4; a longer one fails as MP4 but its design is kept (designId, editorUrl) to shorten in the editor",
             "5_response_types": "Only MP4 (renders the video) and DESIGN (no render, editable in the video maker) are valid for a video",
             "6_audio_is_an_id": "--audio-id takes a media ID from `postnitro audio list`, never a URL. Omit it for a silent video",
             "7_dimensions_from_template": "The video's dimensions come from the template, as with any other post type",

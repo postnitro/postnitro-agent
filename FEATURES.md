@@ -15,7 +15,7 @@ What the PostNitro CLI can do.
 
 ## Video posts
 - **`video generate` / `video import`** create a video whose slides are its scenes. Import takes the **same slide array** as a carousel.
-- **Animated by default**, and as long as its motion takes: no length to set. The output's `duration` gives it. Over 2:00 the MP4 fails, but the error names the kept design to shorten in the editor.
+- **Animated by default**, and as long as its motion takes: no length to set. The output's `duration` gives it. Longer than the plan allows (2:00 on Starter, up to 10:00 on Team+, Agency and Enterprise), the MP4 fails, but the error names the kept design to shorten in the editor.
 - **`--motion-style <name|id>`** picks a built-in style (`clean`, `bold`, …; `none` keeps it still) or a saved one; **`--sequence <id>`** puts a saved sequence on every scene; **`--background-music-id <id>`** plays a track under it (`--audio-id` still works), at **`--background-music-volume <0-100>`**.
 - **An AI voiceover** (`--voiceover`, `--voice`, `--voice-tone`, `--no-captions`): the AI writes a line for every scene and records it, with captions, from the plan's AI tokens, not API credits.
 - **MP4 or DESIGN only** (`--response-type`) — `PDF`/`PNG` are rejected for a video, and `MP4` is rejected for other post types. Defaults to `DESIGN`.
