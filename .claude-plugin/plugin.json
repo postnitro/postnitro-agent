@@ -1,6 +1,6 @@
 {
   "name": "postnitro",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Create on-brand social media carousels, image posts and animated videos (motion styles, music, an AI voiceover) and schedule them to LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest — generate from a topic, article, or X thread, or import your own slides, then read and edit them in place, and see how published posts perform on LinkedIn and Pinterest. Scriptable from the CLI.",
   "author": {
     "name": "Muneeb Awan",
