@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-10
+
+Videos run as long as your plan allows.
+
 ### Changed
 
 - **A video runs as long as your plan allows**, not 2:00: from 2:00 on Starter to 10:00 on Team+, Agency and Enterprise. `postnitro video import-template`, the README and the skill say so.
