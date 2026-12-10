@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-10
+
+Examples for reading a post's analytics.
+
+### Changed
+
+- **Analytics in the examples**: `FEATURES.md` lists `--with-analytics` on `schedule list` and `schedule get`. `examples/EXAMPLES.md` and the agent skill's examples show how last week's posts did, one row per post and account. Docs only; the CLI itself is unchanged.
+
 ## [1.7.1] - 2026-12-10
 
 Videos run as long as your plan allows.
