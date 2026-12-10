@@ -51,6 +51,29 @@ postnitro schedule create \
   --post-content '{"common":"Caption with #hashtags"}'
 ```
 
+## See how last week's posts did
+
+Once posts are published, read them back with `--with-analytics`. One row per post and account
+that has numbers:
+
+```bash
+postnitro schedule list --from 2026-12-01T00:00:00Z --to 2026-12-07T23:59:59Z --with-analytics \
+  | jq '[.posts[] | . as $post | .accounts[]
+      | select(.analytics.latest != null)
+      | {post: $post.designName, socialAccountId, liveLink,
+         asOf: .analytics.latest.date,
+         impressions: .analytics.latest.metrics.impressions,
+         reactions: .analytics.latest.metrics.reactions,
+         comments: .analytics.latest.metrics.comments}]'
+```
+
+Analytics cover LinkedIn and Pinterest. `latest` is the post's lifetime totals from the newest
+daily snapshot, not a trend. A `null` metric means the platform doesn't report it, not zero, and
+a post that isn't published yet has `analytics: null`. On a plan without analytics the command
+fails with 403 `plan_not_supported`. For one post: `postnitro schedule get <id> --with-analytics`.
+See the [skill examples](../skills/postnitro/examples/EXAMPLES.md#how-did-last-weeks-posts-do)
+for a version that names each account's platform.
+
 ## Slide format
 
 Run `postnitro carousel import-template` for the authoritative rules. In short: exactly one

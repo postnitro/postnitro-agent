@@ -169,4 +169,57 @@ LINKEDIN=$(postnitro social list | jq -r 'first(.accounts[] | select(.platform==
 postnitro schedule list --from 2026-09-01 --to 2026-09-30 --accounts "$LINKEDIN"
 ```
 
+## How did last week's posts do?
+
+Read the week back with `--with-analytics`. This keeps the accounts that have numbers, names
+each one's platform from `social list`, and puts the most impressions first:
+
+```bash
+PLATFORMS=$(postnitro social list | jq '[.accounts[] | {key: .id, value: .platform}] | from_entries')
+postnitro schedule list --from 2026-12-01T00:00:00Z --to 2026-12-07T23:59:59Z --with-analytics \
+  | jq --argjson platforms "$PLATFORMS" '[.posts[] | . as $post | .accounts[]
+      | select(.analytics.latest != null)
+      | {post: $post.designName, platform: $platforms[.socialAccountId], liveLink,
+         asOf: .analytics.latest.date,
+         impressions: .analytics.latest.metrics.impressions,
+         reactions: .analytics.latest.metrics.reactions,
+         comments: .analytics.latest.metrics.comments,
+         saves: .analytics.latest.metrics.saves}]
+    | sort_by(-(.impressions // 0))'
+```
+
+Each row is one post on one account:
+
+```json
+[
+  {
+    "post": "5 remote work habits",
+    "platform": "linkedin",
+    "liveLink": "https://www.linkedin.com/feed/update/urn:li:share:...",
+    "asOf": "2026-12-09",
+    "impressions": 1840,
+    "reactions": 64,
+    "comments": 9,
+    "saves": 2
+  }
+]
+```
+
+- `latest` is the post's lifetime totals from the newest daily snapshot, not a trend. `asOf` is
+  the day that snapshot is for.
+- Only LinkedIn and Pinterest have analytics. Other accounts, and posts not published yet, get
+  `analytics: null`. A post with nothing collected yet has `latest: null`. The `select` drops both.
+- A `null` metric means the platform doesn't report it, not zero. `// 0` only sorts it last.
+- Every metric is in `.analytics.latest.metrics`: swap in `reach`, `shares`, `clicks`,
+  `outboundClicks` and the rest.
+- On a plan without analytics the command fails with 403 `plan_not_supported` (JSON on stderr).
+  Without `--with-analytics` it works as before.
+
+One post:
+
+```bash
+postnitro schedule get <scheduledPostId> --with-analytics \
+  | jq '.post.socialAccounts[] | {socialAccountId, liveLink, analytics}'
+```
+
 See [../references/cli-reference.md](../references/cli-reference.md) for the full command and schema reference.
