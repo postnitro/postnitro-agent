@@ -48,11 +48,12 @@ What the PostNitro CLI can do.
 - Toggle rendered elements with `--no-show-name`, `--no-show-handle`, `--no-show-image`.
 
 ## Scheduling
-- **Create scheduled posts or drafts** (`--status SCHEDULED|DRAFT`) for **LinkedIn, Instagram, TikTok, and Threads**.
+- **Create scheduled posts or drafts** (`--status SCHEDULED|DRAFT`) for **LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest**.
 - Per-platform settings via JSON flags (see [PLATFORM_SETTINGS.md](PLATFORM_SETTINGS.md)).
 - Platform-keyed captions (`--post-content`) with automatic hashtag extraction.
-- **List / get / update / delete** scheduled posts.
-- **One-shot create + schedule** — `generate-and-schedule` (AI-generated) and `import-and-schedule` (your own content) create and schedule in one command; both take `--post-type CAROUSEL|IMAGE` and the AI-image flags. On scheduling failure they return the `designId` so you can retry without re-creating.
+- **List / get / update / delete** scheduled posts. `schedule list --accounts <id,id>` keeps the posts that target those accounts.
+- **See how published posts perform** — `--with-analytics` on `schedule list` and `schedule get` adds each account's latest analytics as `analytics`: its tracking status and the post's lifetime totals from the newest daily snapshot (impressions, reach, reactions, comments, …). Latest numbers only, not a trend. LinkedIn and Pinterest only. A `null` metric means the platform doesn't report it, not zero; `analytics` is `null` for a post that isn't published yet. On a plan without analytics the read fails with 403 `plan_not_supported`; without the flag it works as before.
+- **One-shot create + schedule** — `generate-and-schedule` (AI-generated) and `import-and-schedule` (your own content) create and schedule in one command; both take `--post-type CAROUSEL|IMAGE|VIDEO` and the AI-image flags. On scheduling failure they return the `designId` so you can retry without re-creating.
 
 ## Discovery & defaults
 - **List** templates, brands, presets, and social accounts.
