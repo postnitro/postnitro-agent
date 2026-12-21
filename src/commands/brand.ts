@@ -4,6 +4,7 @@ import { resolveApiKey } from "../lib/config-store.js";
 import { printResult, action } from "../lib/output.js";
 import { readJsonFile } from "../lib/json-file.js";
 import type { BrandInput } from "../lib/types.js";
+import { parseTheme } from "../lib/v3.js";
 
 function getClient(cmd: Command): Promise<PostNitroClient> {
   const opts = cmd.optsWithGlobals();
@@ -15,6 +16,12 @@ function getClient(cmd: Command): Promise<PostNitroClient> {
  * --name/--handle/--image + boolean flags. --data wins over --file, which wins over the flags.
  */
 async function resolveBrandInput(opts: Record<string, any>): Promise<BrandInput> {
+  const input = await brandFields(opts);
+  const theme = await parseTheme(opts.theme);
+  return theme !== undefined ? { ...input, theme } : input;
+}
+
+async function brandFields(opts: Record<string, any>): Promise<BrandInput> {
   let brand: Partial<BrandInput> | undefined;
   if (opts.data !== undefined) {
     let parsed: unknown;
@@ -43,6 +50,7 @@ async function resolveBrandInput(opts: Record<string, any>): Promise<BrandInput>
       showName: brand.showName ?? true,
       showHandle: brand.showHandle ?? true,
       showImage: brand.showImage ?? true,
+      ...(brand.theme !== undefined ? { theme: brand.theme } : {}),
     };
   }
 
@@ -74,7 +82,8 @@ function addBrandInputOptions(cmd: Command): Command {
     .option("--company-detail", "Treat as a company brand (vs personal)", false)
     .option("--no-show-name", "Do not render the name on slides")
     .option("--no-show-handle", "Do not render the handle on slides")
-    .option("--no-show-image", "Do not render the logo on slides");
+    .option("--no-show-image", "Do not render the logo on slides")
+    .option("--theme <json>", "v3 keys only: the brand's colours and fonts for v3 designs, as JSON or @file.json; null clears them");
 }
 
 export function registerBrandCommands(program: Command): void {

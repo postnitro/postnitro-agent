@@ -36,6 +36,18 @@ PostNitro creates on-brand social media posts — multi-slide carousels, single 
 
 > **When NOT to use:** as a general social-media strategy advisor when no content is being produced. *(PostNitro composes with other tools — e.g., create a carousel here, then schedule it elsewhere — so pairing it with another scheduler is fine.)*
 
+## v3 keys
+
+A key made for PostNitro's v3 editor (from 22 December 2026) makes v3 designs through the same commands; the CLI
+learns which from the API. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional; `--theme`
+(JSON or `@file.json`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`) sets colours and fonts
+on generate, import, edit and brands; `--slide-count` sets how many slides generate makes. `template create |
+get | update | duplicate | delete` give each client its own look; `media upload <file>` keeps a picture with no
+public link and prints its url for a slide's `image`. AI pictures and video settings are made in the app.
+
+A v2 key's line on stderr says v2's API is deprecated (it stops on 1 March 2027): tell the user once, and suggest a
+new key from PostNitro's Embed settings.
+
 ## Core Workflow
 
 Every create command is asynchronous — `--wait` handles the polling and returns the finished output (including `designId` and `editorUrl`) in one call.

@@ -73,12 +73,44 @@ export interface GenerateImagesConfig {
   imageStrategy?: ImageStrategy;
 }
 
-export interface GenerateRequest {
+/** Colours and fonts over a v3 design's template and brand (v3 keys only). */
+export interface ThemeInput {
+  colors?: Partial<Record<"background" | "surface" | "card" | "text" | "muted" | "primary" | "accent", string>>;
+  fonts?: Partial<Record<"heading" | "body", string>>;
+}
+
+/** What only a v3 key takes on generate, import and edit. */
+export interface V3Extras {
+  theme?: ThemeInput;
+  /** Generate only: how many slides Nitro AI makes (1 to 20; 5 by default). */
+  slideCount?: number;
+}
+
+export interface V3Template {
+  id: string;
+  name: string;
+  postType: PostType;
+  previewUrl: string | null;
+  scope: string;
+  size?: { w: number; h: number };
+  theme?: { colors: Record<string, string>; fonts: Record<string, string> };
+  slides?: Array<{ number: number; preset: string | null; name: string | null }>;
+}
+
+export interface UploadedMedia {
+  id: string;
+  url: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface GenerateRequest extends V3Extras {
   postType: PostType;
   requestorId?: string;
-  templateId: string;
-  brandId: string;
-  presetId: string;
+  /** Required on a v2 key; a v3 key works without (the type's starting slides, no brand, no preset). */
+  templateId?: string;
+  brandId?: string;
+  presetId?: string;
   responseType?: ResponseType;
   aiGeneration: AiGenerationConfig;
   generateImages?: GenerateImagesConfig;
@@ -140,11 +172,11 @@ export interface ImageSlide {
   layoutConfig?: InfographicLayoutConfig;
 }
 
-export interface ImportCarouselRequest {
+export interface ImportCarouselRequest extends V3Extras {
   postType: "CAROUSEL";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   /** CAROUSEL takes an array of typed slides (1 starting, ≥1 body, 1 ending). */
   slides: Slide[];
@@ -155,22 +187,22 @@ export interface ImportCarouselRequest {
  * VIDEO shares the carousel import shape — an array of typed slides, one per
  * scene — plus `videoSettings` for the render.
  */
-export interface ImportVideoRequest {
+export interface ImportVideoRequest extends V3Extras {
   postType: "VIDEO";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   slides: Slide[];
   generateImages?: GenerateImagesConfig;
   videoSettings?: VideoSettings;
 }
 
-export interface ImportImageRequest {
+export interface ImportImageRequest extends V3Extras {
   postType: "IMAGE";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   /** IMAGE takes a single slide object (not an array). */
   slides: ImageSlide;
@@ -270,7 +302,7 @@ export interface DesignContent {
  * its embedPostId (its own or an edit's). Its design keeps its designId, name,
  * look, size and brand.
  */
-export interface EditPostRequest {
+export interface EditPostRequest extends V3Extras {
   embedPostId: string;
   slides: Slide[] | ImageSlide;
   /** A new template or brand for the design; omitted, it keeps its own. */
@@ -322,6 +354,8 @@ export interface BrandInput {
   showName: boolean;
   showHandle: boolean;
   showImage: boolean;
+  /** v3 keys only: the brand's colours and fonts, over a v3 template's; null clears it. */
+  theme?: ThemeInput | null;
 }
 
 // ============================================================

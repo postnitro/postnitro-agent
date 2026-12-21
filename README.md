@@ -352,6 +352,38 @@ Creates the design, waits for it, then schedules it — in one command. If creat
 
 ---
 
+### v3 keys: themes, templates and pictures
+
+Keys made for PostNitro's v3 editor (from 22 December 2026) make v3 designs through the same commands.
+The CLI learns a key's editor from the API on its first call. On a v3 key:
+
+- `--template-id`, `--brand-id` and `--preset-id` are optional (left out: the post type's starting slides,
+  no brand, Nitro AI's own judgement);
+- `--theme` sets colours and fonts on any generate, import or edit, and on `brand create | update`;
+  `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
+- AI pictures (`--generate-images`) and video settings are made in the app's editor.
+
+```bash
+postnitro carousel generate --context "Why small bakeries should post daily" --slide-count 6 \
+  --theme '{"colors":{"primary":"#076C5C","background":"#FFF8F0"},"fonts":{"heading":"Poppins"}}' --wait
+
+# A template a client: a built-in one copied with the client's colours and fonts
+postnitro template create --name "Acme" --base-template-id <id> --theme @acme-theme.json
+postnitro template get <id>
+postnitro template update <id> --theme '{"colors":{"accent":"#FF6B00"}}'   # --theme null resets it
+postnitro template duplicate <id> --name "Acme (winter)"
+postnitro template delete <id>
+
+# A picture with no public link: its url goes in a slide's image or background_image
+postnitro media upload ./photo.jpg
+```
+
+Templates, brands and pictures stay in the key's workspace: give each client its own workspace and key.
+
+**v2 keys** (made before then) make designs in the classic editor, whose API is deprecated and stops on
+1 March 2027. The CLI says so once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. Make a new key in
+PostNitro's Embed settings to move to v3: the same commands keep working.
+
 ### Brand Kits
 
 ```bash
@@ -365,7 +397,7 @@ postnitro brand create --data '{"name":"PostNitro","handle":"@postnitroai","imag
 postnitro brand update <id> ...same as create...
 ```
 
-Toggle what's rendered on slides with `--no-show-name`, `--no-show-handle`, `--no-show-image`.
+Toggle what's rendered on slides with `--no-show-name`, `--no-show-handle`, `--no-show-image`. On a v3 key, `--theme` gives the brand colours and fonts for v3 designs.
 
 ---
 

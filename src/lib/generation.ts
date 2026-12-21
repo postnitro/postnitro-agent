@@ -20,12 +20,13 @@ export async function clientFor(cmd: Command): Promise<{ apiKey: string; client:
 }
 
 /** Resolves templateId/brandId/(presetId)/responseType from flags, saved defaults, or single-candidate auto-select. */
-export function resolveDefaultsFor(
+export async function resolveDefaultsFor(
   client: PostNitroClient,
   apiKey: string,
   params: { templateId?: string; brandId?: string; presetId?: string; responseType?: string },
   requirePreset: boolean
 ) {
+  const v3 = (await client.keyVersion()) === 3;
   return resolveGenerationDefaults(
     apiKey,
     params,
@@ -35,7 +36,7 @@ export function resolveDefaultsFor(
       presets: async () =>
         (await client.listAiPresets(1, 2)).data.presets.map((p) => ({ id: p.id, label: `${p.socialPlatform}/${p.tone}` })),
     },
-    { requirePreset }
+    { requirePreset, v3 }
   );
 }
 
@@ -79,9 +80,10 @@ function normalizeImageStrategy(value: string): ImageStrategy {
   return v as ImageStrategy;
 }
 
-/** Adds the opt-in AI-image-generation flags to a generate/import command. */
+/** Adds the opt-in AI-image-generation flags to a generate/import command, and v3's --theme. */
 export function addImageGenerationOptions(command: Command): Command {
   return command
+    .option("--theme <json>", "v3 keys only: colours and fonts over the template's and brand's, as JSON or @file.json, e.g. '{\"colors\":{\"primary\":\"#076C5C\"},\"fonts\":{\"heading\":\"Poppins\"}}'")
     .option("--generate-images", "Generate AI images and bake them into the post (requires --image-context; best-effort, uses the org's AI-image quota)", false)
     .option("--image-context <text>", "Visual brief guiding the AI image prompts — REQUIRED when generating images")
     .option("--image-placement <mode>", "AI image placement: auto | background | in-line (implies --generate-images)")

@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { v3Extras } from "../lib/v3.js";
 import { printResult, action } from "../lib/output.js";
 import {
   clientFor,
@@ -85,13 +86,14 @@ export function registerImageCommands(program: Command): void {
       action(async (opts, cmd: Command) => {
         const { apiKey, client } = await clientFor(cmd);
         const defaults = await resolveDefaultsFor(client, apiKey, opts, true);
-        if (!defaults.presetId) {
+        if (!defaults.presetId && !defaults.v3) {
           throw new Error("Missing --preset-id. Provide it or save a default via `postnitro defaults set`.");
         }
 
         const initResponse = await client.initiateGenerate({
           postType: "IMAGE",
-          templateId: defaults.templateId,
+          ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
           brandId: defaults.brandId,
           presetId: defaults.presetId,
           responseType: defaults.responseType,
@@ -135,7 +137,8 @@ export function registerImageCommands(program: Command): void {
 
         const initResponse = await client.initiateImport({
           postType: "IMAGE",
-          templateId: defaults.templateId,
+          ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
           brandId: defaults.brandId,
           responseType: defaults.responseType,
           requestorId: opts.requestorId,

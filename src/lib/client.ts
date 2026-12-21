@@ -17,7 +17,26 @@ import type {
   SocialAccountDetailData,
   ScheduledPostRequest,
   ScheduledPost,
+  ThemeInput,
+  V3Template,
+  UploadedMedia,
 } from "./types.js";
+import { deprecationLineDue } from "./config-store.js";
+
+/** Each key's editor, as the Embed API says it on every answer (`PostNitro-Key-Version`). */
+const keyVersions = new Map<string, 2 | 3>();
+let deprecationSaid = false;
+
+/** A v2 key's answer: v2's API deprecated, said once a day on stderr (stdout stays JSON). */
+async function sayDeprecation(response: Response, body: unknown): Promise<void> {
+  if (deprecationSaid || !response.headers.get("deprecation")) return;
+  deprecationSaid = true;
+  if (!(await deprecationLineDue())) return;
+  const said = (body as { deprecation?: { message?: string; guide?: string } } | undefined)?.deprecation;
+  const message = said?.message ?? "This API key makes designs in PostNitro's classic editor (v2), whose API is deprecated and stops on 1 March 2027. Make a new API key in PostNitro's Embed settings.";
+  const guide = said?.guide ?? "https://postnitro.ai/docs/embed/api/v3-migration";
+  process.stderr.write(`postnitro: ${message} ${guide} (POSTNITRO_NO_DEPRECATION=1 hides this)\n`);
+}
 
 // POSTNITRO_API_URL points the CLI at another Embed API, such as staging.
 const BASE_URL = (process.env.POSTNITRO_API_URL || "https://embed-api.postnitro.ai").replace(/\/+$/, "");
@@ -40,22 +59,33 @@ export class PostNitroClient {
 
   private async request<T>(
     path: string,
-    options: { method: "GET" | "POST" | "PUT" | "DELETE"; body?: Record<string, unknown> }
+    options: { method: "GET" | "POST" | "PUT" | "DELETE"; body?: Record<string, unknown>; raw?: { bytes: Uint8Array; contentType: string } }
   ): Promise<T> {
     const url = `${BASE_URL}${path}`;
     const headers: Record<string, string> = { "embed-api-key": this.apiKey };
 
-    if (options.body) {
+    if (options.raw) {
+      headers["Content-Type"] = options.raw.contentType;
+    } else if (options.body) {
       headers["Content-Type"] = "application/json";
     }
 
     const response = await fetch(url, {
       method: options.method,
       headers,
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: options.raw ? (options.raw.bytes as unknown as BodyInit) : options.body ? JSON.stringify(options.body) : undefined,
     });
 
     const responseText = await response.text();
+    const version = response.headers.get("postnitro-key-version");
+    if (version === "2" || version === "3") keyVersions.set(this.apiKey, version === "3" ? 3 : 2);
+    let parsedBody: unknown;
+    try {
+      parsedBody = responseText ? JSON.parse(responseText) : undefined;
+    } catch {
+      parsedBody = undefined;
+    }
+    await sayDeprecation(response, parsedBody);
 
     if (!response.ok) {
       throw new PostNitroApiError(
@@ -74,6 +104,54 @@ export class PostNitroClient {
         responseText
       );
     }
+  }
+
+  /**
+   * The key's editor: 3 when it makes v3 designs (no template, brand or preset needed; themes, templates
+   * and uploads through the API), 2 for the classic editor's. Asked of the API once, by its cheapest read.
+   */
+  async keyVersion(): Promise<2 | 3> {
+    const known = keyVersions.get(this.apiKey);
+    if (known) return known;
+    try {
+      const listed = await this.request<PostNitroApiResponse<{ templates: Array<{ version?: number }> }>>("/template?page=1&limit=1", { method: "GET" });
+      // An Embed API from before the header: a v3 key's templates say `version: 3`.
+      if (!keyVersions.has(this.apiKey) && listed.data?.templates?.some((t) => t?.version === 3)) keyVersions.set(this.apiKey, 3);
+    } catch {
+      // a failed answer still carried the header when the key was found
+    }
+    const version = keyVersions.get(this.apiKey) ?? 2;
+    keyVersions.set(this.apiKey, version);
+    return version;
+  }
+
+  // ============================================================
+  // v3 templates and pictures (v3 keys only)
+  // ============================================================
+
+  createTemplate(input: { name: string; baseTemplateId?: string; postType?: string; theme?: ThemeInput }): Promise<PostNitroApiResponse<{ template: V3Template }>> {
+    return this.request("/template", { method: "POST", body: input as Record<string, unknown> });
+  }
+
+  getTemplate(id: string): Promise<PostNitroApiResponse<{ template: V3Template }>> {
+    return this.request(`/template/${encodeURIComponent(id)}`, { method: "GET" });
+  }
+
+  updateTemplate(id: string, change: { name?: string; theme?: ThemeInput | null }): Promise<PostNitroApiResponse<{ template: V3Template }>> {
+    return this.request(`/template/${encodeURIComponent(id)}`, { method: "PUT", body: change as Record<string, unknown> });
+  }
+
+  duplicateTemplate(id: string, name?: string): Promise<PostNitroApiResponse<{ template: V3Template }>> {
+    return this.request(`/template/${encodeURIComponent(id)}/duplicate`, { method: "POST", body: name ? { name } : {} });
+  }
+
+  deleteTemplate(id: string): Promise<PostNitroApiResponse<{ id: string }>> {
+    return this.request(`/template/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  /** A picture kept in the workspace's media library, sent as its bytes. */
+  uploadMedia(bytes: Uint8Array, contentType: string): Promise<PostNitroApiResponse<{ media: UploadedMedia }>> {
+    return this.request("/media", { method: "POST", raw: { bytes, contentType } });
   }
 
   // ============================================================

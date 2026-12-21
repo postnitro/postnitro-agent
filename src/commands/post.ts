@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { v3Extras } from "../lib/v3.js";
 import { printResult, action } from "../lib/output.js";
 import {
   clientFor,
@@ -69,6 +70,7 @@ export function registerPostCommands(program: Command): void {
       const slides = await resolveEditSlides(opts.slides, opts.file, { inline: "--slides", file: "--file" });
 
       const initResponse = await client.initiateEdit({
+        ...(await v3Extras(opts)),
         embedPostId: editedPostId,
         slides,
         templateId: opts.templateId,

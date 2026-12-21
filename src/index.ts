@@ -16,6 +16,7 @@ import { registerSocialCommands } from "./commands/social.js";
 import { registerScheduleCommands } from "./commands/schedule.js";
 import { registerGenerateAndScheduleCommand } from "./commands/generate-and-schedule.js";
 import { registerImportAndScheduleCommand } from "./commands/import-and-schedule.js";
+import { registerMediaCommands } from "./commands/media.js";
 
 const program = new Command();
 
@@ -31,6 +32,7 @@ program
 registerAuthCommands(program);
 registerDefaultsCommands(program);
 registerTemplateCommands(program);
+registerMediaCommands(program);
 registerBrandCommands(program);
 registerPresetCommands(program);
 registerCarouselCommands(program);
