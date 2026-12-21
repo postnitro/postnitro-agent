@@ -84,6 +84,8 @@ export interface V3Extras {
   theme?: ThemeInput;
   /** Generate only: how many slides Nitro AI makes (1 to 20; 5 by default). */
   slideCount?: number;
+  /** Generate and import: the post's aspect ratio, over its template's; left out, the template's, or 4:5. */
+  aspectRatio?: "1:1" | "4:5" | "3:4" | "2:3" | "9:16" | "4:3" | "16:9";
 }
 
 export interface V3Template {

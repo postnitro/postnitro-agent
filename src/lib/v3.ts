@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { ThemeInput } from "./types.js";
+import type { ThemeInput, V3Extras } from "./types.js";
 
 /**
  * v3 keys (keys made for PostNitro's v3 editor): what only they take. A v2 key is refused them by the API.
@@ -22,10 +22,17 @@ export async function parseTheme(value: string | undefined, flag = "--theme"): P
 }
 
 /** `theme` and, for generate, `slideCount` from a command's options, sent only when given. */
-export async function v3Extras(opts: Record<string, any>): Promise<{ theme?: ThemeInput; slideCount?: number }> {
+const RATIOS = ["1:1", "4:5", "3:4", "2:3", "9:16", "4:3", "16:9"] as const;
+
+export async function v3Extras(opts: Record<string, any>): Promise<V3Extras> {
   const theme = await parseTheme(opts.theme);
-  const extras: { theme?: ThemeInput; slideCount?: number } = {};
+  const extras: V3Extras = {};
   if (theme) extras.theme = theme;
+  if (opts.aspectRatio !== undefined) {
+    const ratio = String(opts.aspectRatio).replace(/\s+/g, "");
+    if (!(RATIOS as readonly string[]).includes(ratio)) throw new Error(`--aspect-ratio must be one of ${RATIOS.join(", ")}, not "${opts.aspectRatio}".`);
+    extras.aspectRatio = ratio as V3Extras["aspectRatio"];
+  }
   if (opts.slideCount !== undefined) {
     const count = Number(opts.slideCount);
     if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error(`--slide-count must be a whole number from 1 to 20, not "${opts.slideCount}".`);

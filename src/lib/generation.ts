@@ -81,7 +81,13 @@ function normalizeImageStrategy(value: string): ImageStrategy {
 }
 
 /** Adds the opt-in AI-image-generation flags to a generate/import command, and v3's --theme. */
-export function addImageGenerationOptions(command: Command): Command {
+export function addImageGenerationOptions(command: Command, { edit = false }: { edit?: boolean } = {}): Command {
+  if (!edit) {
+    command.option(
+      "--aspect-ratio <ratio>",
+      "v3 keys only: the post's aspect ratio, over the template's (1:1, 4:5, 3:4, 2:3, 9:16, 4:3, 16:9; 9:16 for a story or reel). Default: the template's, or 4:5"
+    );
+  }
   return command
     .option("--theme <json>", "v3 keys only: colours and fonts over the template's and brand's, as JSON or @file.json, e.g. '{\"colors\":{\"primary\":\"#076C5C\"},\"fonts\":{\"heading\":\"Poppins\"}}'")
     .option("--generate-images", "Generate AI images and bake them into the post (requires --image-context; best-effort, uses the org's AI-image quota)", false)

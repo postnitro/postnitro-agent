@@ -360,11 +360,12 @@ The CLI learns a key's editor from the API on its first call. On a v3 key:
 - `--template-id`, `--brand-id` and `--preset-id` are optional (left out: the post type's starting slides,
   no brand, Nitro AI's own judgement);
 - `--theme` sets colours and fonts on any generate, import or edit, and on `brand create | update`;
-  `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
+  `--aspect-ratio` (`4:5`, `9:16`, `1:1`, ...) sets a generate's or import's size over the template's (4:5 without
+  one); `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
 - AI pictures (`--generate-images`) and video settings are made in the app's editor.
 
 ```bash
-postnitro carousel generate --context "Why small bakeries should post daily" --slide-count 6 \
+postnitro carousel generate --context "Why small bakeries should post daily" --slide-count 6 --aspect-ratio 9:16 \
   --theme '{"colors":{"primary":"#076C5C","background":"#FFF8F0"},"fonts":{"heading":"Poppins"}}' --wait
 
 # A template a client: a built-in one copied with the client's colours and fonts

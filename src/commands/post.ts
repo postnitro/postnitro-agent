@@ -64,7 +64,7 @@ export function registerPostCommands(program: Command): void {
     .option("--response-type <type>", "Output format: DESIGN (default, skips rendering) | PDF | PNG, or for a video MP4 | DESIGN. Saved defaults don't apply")
     .option("--requestor-id <id>", "Optional custom tracking ID")
     .option("--wait", "Poll until the edit completes and print the final output", false);
-  addVideoOptions(addImageGenerationOptions(edit)).action(
+  addVideoOptions(addImageGenerationOptions(edit, { edit: true })).action(
     action(async (editedPostId: string, opts, cmd: Command) => {
       const { client } = await clientFor(cmd);
       const slides = await resolveEditSlides(opts.slides, opts.file, { inline: "--slides", file: "--file" });
