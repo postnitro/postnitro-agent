@@ -34,6 +34,8 @@ export function registerImageCommands(program: Command): void {
             cta_button: "(optional) Call-to-action button text",
             image: "(optional) Image URL",
             background_image: "(optional) Background image URL",
+            background_color: "(optional, v3 keys) The slide's own background: a colour or a linear-/radial-gradient()",
+            text_color: "(optional, v3 keys) The slide's own text colour",
             layoutType: "(optional) 'default' or 'infographic'",
             layoutConfig: "(optional, used when layoutType is 'infographic') See infographic_config below",
           },

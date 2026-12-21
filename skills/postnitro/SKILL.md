@@ -113,7 +113,7 @@ postnitro video import --file ./scenes.json --response-type MP4 --wait
 ```
 
 - **Carousel** (`--slides`, array): exactly 1 `starting_slide` (first), ≥1 `body_slide`, exactly 1 `ending_slide` (last); `heading` required on every slide. Run `postnitro carousel import-template` for the schema. Ready-to-use: [examples/import-default.json](examples/import-default.json), [examples/import-infographics.json](examples/import-infographics.json).
-- **Image** (`--slide`, one object): fields `heading` (required), `sub_heading`, `description`, `cta_button`, `image`, `background_image` (plus infographic — see step 2). Sending an array here is rejected. Run `postnitro image import-template` for the schema.
+- **Image** (`--slide`, one object): fields `heading` (required), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, and on a v3 key `background_color` and `text_color` (carousel slides take them too) (plus infographic — see step 2). Sending an array here is rejected. Run `postnitro image import-template` for the schema.
 - **Video** (`--slides`, array): the carousel rules exactly — each slide becomes a scene, in order. Run `postnitro video import-template` for the schema and the motion settings.
 
 ### 2. Options for any create command

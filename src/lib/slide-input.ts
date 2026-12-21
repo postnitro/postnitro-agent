@@ -1,7 +1,7 @@
 import { readJsonFile } from "./json-file.js";
 import type { Slide, ImageSlide } from "./types.js";
 
-/** Allowed fields on an IMAGE slide object — the API 422s on anything else. */
+/** Allowed fields on an IMAGE slide object — the API 422s on anything else (a v2 key on the last two, which are v3's). */
 export const IMAGE_SLIDE_FIELDS = [
   "heading",
   "sub_heading",
@@ -9,6 +9,8 @@ export const IMAGE_SLIDE_FIELDS = [
   "cta_button",
   "image",
   "background_image",
+  "background_color",
+  "text_color",
   "layoutType",
   "layoutConfig",
 ] as const;

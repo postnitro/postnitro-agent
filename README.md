@@ -165,7 +165,7 @@ postnitro image status <embedPostId>
 postnitro image output <embedPostId>
 ```
 
-Unlike `carousel import` (an array of typed slides), `image import` takes **one slide object** via `--slide` (or `--file`) with only these fields: `heading` (**required**), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, plus `layoutType`/`layoutConfig` for the infographic layout (same schema as carousels — every column/item needs a caller-provided `id`). All other options — `--template-id`, `--brand-id`, `--response-type`, `--generate-images` (AI images), `--wait`, … — match the carousel commands. The output `editorUrl` opens in the image editor.
+Unlike `carousel import` (an array of typed slides), `image import` takes **one slide object** via `--slide` (or `--file`) with only these fields: `heading` (**required**), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, on a v3 key `background_color` and `text_color` (the slide's own background and text colour; carousel slides take them too), plus `layoutType`/`layoutConfig` for the infographic layout (same schema as carousels — every column/item needs a caller-provided `id`). All other options — `--template-id`, `--brand-id`, `--response-type`, `--generate-images` (AI images), `--wait`, … — match the carousel commands. The output `editorUrl` opens in the image editor.
 
 ---
 

@@ -127,6 +127,10 @@ export interface Slide {
   description?: string;
   image?: string;
   background_image?: string;
+  /** v3 keys: the slide's own background colour or gradient. */
+  background_color?: string;
+  /** v3 keys: the slide's own text colour. */
+  text_color?: string;
   cta_button?: string;
   layoutType?: "default" | "infographic";
   layoutConfig?: InfographicLayoutConfig;
@@ -170,6 +174,10 @@ export interface ImageSlide {
   cta_button?: string;
   image?: string;
   background_image?: string;
+  /** v3 keys: the slide's own background colour or gradient. */
+  background_color?: string;
+  /** v3 keys: the slide's own text colour. */
+  text_color?: string;
   layoutType?: "default" | "infographic";
   layoutConfig?: InfographicLayoutConfig;
 }
