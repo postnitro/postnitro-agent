@@ -38,7 +38,7 @@ PostNitro creates on-brand social media posts — multi-slide carousels, single 
 
 ## v3 keys
 
-A key made for PostNitro's v3 editor (from 22 December 2026) makes v3 designs through the same commands; the CLI
+A key made for PostNitro's v3 editor (every key made from v3's launch; the Embed settings show each key's version) makes v3 designs through the same commands; the CLI
 learns which from the API. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional; `--theme`
 (JSON or `@file.json`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`) sets colours and fonts
 on generate, import, edit and brands; `--aspect-ratio` (`4:5`, `9:16`, ...) a generate's or import's size over the

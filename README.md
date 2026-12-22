@@ -354,7 +354,8 @@ Creates the design, waits for it, then schedules it — in one command. If creat
 
 ### v3 keys: themes, templates and pictures
 
-Keys made for PostNitro's v3 editor (from 22 December 2026) make v3 designs through the same commands.
+Keys made for PostNitro's v3 editor (every key made from v3's launch; PostNitro's Embed settings show each
+key's version) make v3 designs through the same commands.
 The CLI learns a key's editor from the API on its first call. On a v3 key:
 
 - `--template-id`, `--brand-id` and `--preset-id` are optional (left out: the post type's starting slides,
@@ -413,7 +414,7 @@ postnitro v3 generate-and-schedule --context "Our winter menu" --status SCHEDULE
 refuses a write when the design was saved since it was read (in the editor too); `--from` uses the revision the
 folder was read at.
 
-**v2 keys** (made before then) make designs in the classic editor, whose API is deprecated and stops on
+**v2 keys** (made before v3's launch) make designs in the classic editor, whose API is deprecated and stops on
 1 March 2027. The CLI says so once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. Make a new key in
 PostNitro's Embed settings to move to v3: the same commands keep working.
 
