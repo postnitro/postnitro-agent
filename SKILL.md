@@ -46,6 +46,13 @@ template's; `--slide-count` sets how many slides generate makes. `template creat
 get | update | duplicate | delete` give each client its own look; `media upload <file>` keeps a picture with no
 public link and prints its url for a slide's `image`. AI pictures and video settings are made in the app.
 
+`postnitro v3` works on a v3 design as HTML: `v3 create` (slides as import slides, role maps or `{html}`) or
+`v3 generate`; `v3 get ID --out dir` writes each slide's HTML, `v3 write ID --from dir` writes back the slides
+changed (1 credit each); `v3 run ID --commands …` runs the editor's commands (`v3 commands` lists them);
+`v3 export ID --format pdf|png|mp4 --download path`; `v3 generate-and-schedule`, or `schedule create
+--v3-design-id`. `v3 templates`, `v3 layouts`, `v3 list` are free. A 409 means the design was saved since it was
+read: read it again.
+
 A v2 key's line on stderr says v2's API is deprecated (it stops on 1 March 2027): tell the user once, and suggest a
 new key from PostNitro's Embed settings.
 

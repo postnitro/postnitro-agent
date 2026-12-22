@@ -184,7 +184,7 @@ postnitro social disconnect <id> --yes # destructive
 ```
 postnitro schedule list --from <date> --to <date> [--accounts <id,id>] [--with-analytics]
 postnitro schedule create --status DRAFT|SCHEDULED --scheduled-at <iso>
-                          [--design-id <id>] [--file <json>]
+                          [--design-id <id> | --v3-design-id <id>] [--file <json>]
                           [--post-content <json>] [--selected-accounts <json>]
                           [--instagram-post-settings <json>] [--tiktok-post-settings <json>]
                           [--linkedin-post-settings <json>] [--threads-post-settings <json>]
@@ -195,7 +195,7 @@ postnitro schedule update <id> ...same flags as create...   # REPLACES state
 postnitro schedule delete <id> --yes
 ```
 - **`schedule delete` is destructive:** it permanently cancels and removes the scheduled post — this cannot be undone. Requires `--yes`.
-- Requires either `--design-id` or non-empty `--post-content`.
+- Requires either `--design-id` (or, for a v3 design, `--v3-design-id`) or non-empty `--post-content`. On a v3 key, `--design-id` is taken as a v3 design's too.
 - `--scheduled-at` must be a **future** ISO-8601 datetime (trailing `Z`).
 - Inline JSON flags override the same field in `--file`.
 - `--accounts <id,id>` (list only) filters by social account — comma-separated IDs from `postnitro social list`. It filters **posts**, not the accounts within them: a post targeting two platforms is returned when you filter by either, and it still reports every account it targets. Unknown IDs match nothing rather than erroring.
@@ -230,6 +230,32 @@ Imports your own content → waits → schedules in one call (the import-side co
 > **Flag note:** here `--file` is the **schedule body** (postContent/accounts/settings), matching `generate-and-schedule` — so slide content comes from `--slides` / `--slide` / `--slides-file`, not `--file`.
 
 Also accepts the [AI image generation](#ai-image-generation-generateimages) flags. On scheduling failure the error includes the `designId` so you can retry `schedule create` without re-importing.
+
+## v3 (v3 keys only)
+
+```
+postnitro v3 create [--post-type carousel|image|video] [--template-id <id>] [--brand-id <id> | --no-brand]
+                    [--name <name>] [--size <WxH> | --aspect-ratio <ratio>] [--theme <json|@file>]
+                    [--slides <json|@file>] [--requestor-id <id>]                      # 1 credit a slide made
+postnitro v3 generate --context <text> [--type text|article|x] [--instructions <text>] [--preset-id <id>]
+                      [--slide-count <1-20>] [ ...create's flags but --slides... ]     # 2 credits a slide
+postnitro v3 generate-and-schedule ...generate's flags... --status DRAFT|SCHEDULED --scheduled-at <iso>
+                      [--file <json>] [--post-content] [--selected-accounts] [--*-post-settings] [--post-settings]
+postnitro v3 get <id> [--view html|json|all] [--slides <1,2|s_3>] [--out <dir>]        # free
+postnitro v3 write <id> [--slide <n|id> --html <file>]... [--add <file>]... [--from <dir>] [--revision <n>]
+postnitro v3 run <id> --commands <json|@file> [--revision <n>]                         # 1 credit; 0 if nothing changed
+postnitro v3 export <id> --format pdf|png|mp4 [--fps 30|60] [--download <path>] [--no-wait] [--timeout <s>]
+postnitro v3 export-status <id> <embedPostId> [--download <path>]
+postnitro v3 list [--source api|editor|ai] [--page] [--limit]
+postnitro v3 templates [--post-type] [--page] [--limit]
+postnitro v3 layouts [--template-id <id> | --post-type <type>]      # alias: presets
+postnitro v3 commands
+```
+- `--slides`: a list (or `{"slides": [...]}`), each an import slide (`heading`, `sub_heading`, `description`, `cta_button`, `image`, `background_image`, `background_color`, `text_color`, `items`), a role map (`{"preset", "roles"}` from `v3 layouts`) or `{"html"}`. Left out: the template's slides.
+- `get --out dir` writes `slide-N.html` for each slide and `design.json` (the design, its revision and each file's slide). `write --from dir` sends only the files changed since, and adds new `slide-*.html` files at the end; it reads the folder again afterwards. Deleting a file leaves its slide: use `v3 run` with `delete_slides`.
+- `--revision`: refused with a 409 (`code: conflict`) when the design was saved since that revision (in the editor too). Read it again.
+- `export --format mp4` waits for the render, its progress on stderr; `--no-wait` answers with the `embedPostId` for `export-status`. An export counts as a download on the plan.
+- `generate-and-schedule` reads the schedule's inputs first, so a mistake there costs nothing; if scheduling fails after the post is made, the error names the design to retry with `schedule create --v3-design-id`.
 
 ---
 

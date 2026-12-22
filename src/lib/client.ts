@@ -20,6 +20,11 @@ import type {
   ThemeInput,
   V3Template,
   UploadedMedia,
+  V3DesignList,
+  V3Made,
+  V3Read,
+  V3SlideWrite,
+  V3Export,
 } from "./types.js";
 import { deprecationLineDue } from "./config-store.js";
 
@@ -123,6 +128,62 @@ export class PostNitroClient {
     const version = keyVersions.get(this.apiKey) ?? 2;
     keyVersions.set(this.apiKey, version);
     return version;
+  }
+
+  // ============================================================
+  // v3 designs (v3 keys only): the Embed API's /v3 routes, answered as the web app answers them
+  // ============================================================
+
+  /** A query string from the options given, without the empty ones. */
+  private static query(params: Record<string, string | number | undefined>): string {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") search.set(key, String(value));
+    const text = search.toString();
+    return text ? `?${text}` : "";
+  }
+
+  listV3Designs(params: { page?: number; limit?: number; source?: string }): Promise<V3DesignList> {
+    return this.request(`/v3/designs${PostNitroClient.query(params)}`, { method: "GET" });
+  }
+
+  createV3Design(body: Record<string, unknown>): Promise<V3Made> {
+    return this.request("/v3/designs", { method: "POST", body });
+  }
+
+  generateV3Design(body: Record<string, unknown>): Promise<V3Made> {
+    return this.request("/v3/designs/generate", { method: "POST", body });
+  }
+
+  getV3Design(id: string, params: { view?: string; slides?: string }): Promise<V3Read> {
+    return this.request(`/v3/designs/${encodeURIComponent(id)}${PostNitroClient.query(params)}`, { method: "GET" });
+  }
+
+  writeV3Slides(id: string, body: { revision?: number; slides: V3SlideWrite[]; requestorId?: string }): Promise<Record<string, unknown>> {
+    return this.request(`/v3/designs/${encodeURIComponent(id)}/slides`, { method: "POST", body: body as unknown as Record<string, unknown> });
+  }
+
+  runV3Commands(id: string, body: { revision?: number; commands: unknown[]; requestorId?: string }): Promise<Record<string, unknown>> {
+    return this.request(`/v3/designs/${encodeURIComponent(id)}/commands`, { method: "POST", body: body as unknown as Record<string, unknown> });
+  }
+
+  exportV3Design(id: string, body: { format: string; fps?: number; requestorId?: string }): Promise<V3Export> {
+    return this.request(`/v3/designs/${encodeURIComponent(id)}/export`, { method: "POST", body: body as unknown as Record<string, unknown> });
+  }
+
+  v3ExportStatus(id: string, embedPostId: string): Promise<V3Export> {
+    return this.request(`/v3/designs/${encodeURIComponent(id)}/export${PostNitroClient.query({ embedPostId })}`, { method: "GET" });
+  }
+
+  listV3Templates(params: { postType?: string; page?: number; limit?: number }): Promise<Record<string, unknown>> {
+    return this.request(`/v3/templates${PostNitroClient.query(params)}`, { method: "GET" });
+  }
+
+  listV3Presets(params: { templateId?: string; postType?: string }): Promise<Record<string, unknown>> {
+    return this.request(`/v3/presets${PostNitroClient.query(params)}`, { method: "GET" });
+  }
+
+  listV3Commands(): Promise<Record<string, unknown>> {
+    return this.request("/v3/commands", { method: "GET" });
   }
 
   // ============================================================

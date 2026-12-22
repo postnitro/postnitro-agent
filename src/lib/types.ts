@@ -519,6 +519,8 @@ export interface ScheduledPostRequest {
   status: ScheduleStatus;
   scheduledAt: string;
   designId?: string | null;
+  /** A v3 design (`postnitro v3`), instead of designId. On a v3 key, designId is taken as a v3 design's too. */
+  v3DesignId?: string | null;
   postContent?: SchedulePostContent;
   selectedAccounts?: string[];
   instagramPostSettings?: InstagramPostSettings;
@@ -583,4 +585,74 @@ export interface ScheduledPost {
   }>;
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================
+// v3 designs (v3 keys only): the /v3 routes' answers, as the web app gives them
+// ============================================================
+
+/** A v3 design, as every v3 answer gives it. */
+export interface V3Design {
+  id: string;
+  name: string;
+  postType: "CAROUSEL" | "IMAGE" | "VIDEO";
+  designType: string;
+  size: { w: number; h: number };
+  revision: number;
+  source: string;
+  templateId: string | null;
+  brandId: string | null;
+  thumbnailUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+  editorUrl: string;
+  version: 3;
+}
+
+export interface V3DesignList {
+  designs: V3Design[];
+  total: number;
+  [key: string]: unknown;
+}
+
+/** A design made, from slides or by Nitro AI. */
+export interface V3Made {
+  design: V3Design;
+  slides: Array<{ id: string; number: number; preset: string | null; purpose: string | null; issues: string[] }>;
+  outline: string;
+  embedPostId: string;
+  credits: number;
+  [key: string]: unknown;
+}
+
+/** A design read: its slides' HTML (`view=html`), its document (`view=json`), or both. */
+export interface V3Read {
+  design: V3Design;
+  theme?: Record<string, string>;
+  outline?: string;
+  slides: Array<{ id: string; number: number; name: string | null; purpose: string | null; preset: string | null; html?: string }>;
+  document?: unknown;
+  bindings?: Record<string, string>;
+  [key: string]: unknown;
+}
+
+/** One slide written: `slide` (its id or number) replaces it; `index` (from 0), or neither, adds one. */
+export interface V3SlideWrite {
+  slide?: string | number;
+  index?: number;
+  html: string;
+}
+
+/** An export's answer: a PDF's or PNG ZIP's link, or an MP4's progress and, once done, its link. */
+export interface V3Export {
+  format?: string;
+  status?: string;
+  url?: string;
+  downloadId?: string;
+  embedPostId?: string;
+  progress?: number;
+  estimatedMs?: number;
+  error?: string;
+  design?: V3Design;
+  [key: string]: unknown;
 }

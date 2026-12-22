@@ -23,11 +23,15 @@ async function resolveScheduleRequest(opts: Record<string, any>): Promise<Schedu
   if (!status || !scheduledAt) {
     throw new Error("Missing --status and/or --scheduled-at (or set them in the --file JSON body).");
   }
+  const designId = opts.designId !== undefined ? opts.designId : body.designId;
+  const v3DesignId = opts.v3DesignId !== undefined ? opts.v3DesignId : body.v3DesignId;
+  if (designId && v3DesignId) throw new Error("Give --design-id or --v3-design-id, not both.");
   return {
     ...body,
     status,
     scheduledAt,
-    designId: opts.designId !== undefined ? opts.designId : body.designId,
+    designId,
+    ...(v3DesignId !== undefined ? { v3DesignId } : {}),
   } as ScheduledPostRequest;
 }
 
@@ -38,6 +42,7 @@ function addScheduleInputOptions(cmd: Command): Command {
       .option("--status <status>", "'DRAFT' or 'SCHEDULED'")
       .option("--scheduled-at <iso>", "ISO-8601 datetime, must be 5 minutes in the future")
       .option("--design-id <id>", "Design ID to attach (from `output`'s designId field — NOT the embedPostId)")
+      .option("--v3-design-id <id>", "A v3 design to attach (from `postnitro v3 create | generate | list`), instead of --design-id")
   );
 }
 

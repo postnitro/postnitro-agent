@@ -381,6 +381,38 @@ postnitro media upload ./photo.jpg
 
 Templates, brands and pictures stay in the key's workspace: give each client its own workspace and key.
 
+#### `postnitro v3`: designs as HTML
+
+What only a v3 design does, through the Embed API's `/v3` routes: read its slides as HTML, write them back,
+run the editor's commands on it, export it. Each prints the API's JSON.
+
+```bash
+postnitro v3 templates --post-type carousel            # the templates (a classic editor one works too, in its look)
+postnitro v3 layouts --template-id <id>                # its slide layouts and the roles a role map fills
+postnitro v3 create --post-type carousel --template-id <id> --slides @slides.json   # 1 credit a slide
+postnitro v3 generate --context "Why small bakeries should post daily" --slide-count 6   # 2 credits a slide
+
+# The round trip: each slide's HTML in a folder, edited, and only the changed slides written back (1 credit each)
+postnitro v3 get <designId> --out ./post
+postnitro v3 write <designId> --from ./post            # a new slide-*.html is added at the end
+postnitro v3 write <designId> --slide 2 --html ./two.html --revision 4
+
+postnitro v3 commands                                  # the editor's commands, with their arguments
+postnitro v3 run <designId> --commands '[{"name":"set_content","args":{"id":"n_12","content":"New words"}}]'
+
+postnitro v3 export <designId> --format pdf --download ./post.pdf   # pdf | png (a ZIP) | mp4 (waits, --fps 60)
+postnitro v3 list --source api
+
+# Made, then scheduled (or a draft); a design made before: schedule create --v3-design-id <designId>
+postnitro v3 generate-and-schedule --context "Our winter menu" --status SCHEDULED --scheduled-at 2027-01-05T09:00:00Z \
+  --selected-accounts '["<accountId>"]' --post-content '{"common":"New menu out now"}'
+```
+
+`--slides` (JSON or `@file.json`) takes each slide as an import slide (`{"heading": …}`), a role map
+(`{"preset": "stats", "roles": {…}}`) or HTML (`{"html": "<section>…</section>"}`), mixed as needed. `--revision`
+refuses a write when the design was saved since it was read (in the editor too); `--from` uses the revision the
+folder was read at.
+
 **v2 keys** (made before then) make designs in the classic editor, whose API is deprecated and stops on
 1 March 2027. The CLI says so once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. Make a new key in
 PostNitro's Embed settings to move to v3: the same commands keep working.
