@@ -140,7 +140,7 @@ The slides value can be a bare array or `{ "slides": [...] }`. Complete examples
   - `--image-context <text>` — **required when generating images**: a short visual brief guiding the image prompts
   - `--image-placement auto|background|in-line` — where images go (default `auto`, AI decides per slide)
   - `--image-strategy strategic|all` — which slides get images (`strategic` ≈ 50%, default; `all` = every eligible slide)
-  - Best-effort: a completed post may still skip images (free plan / over AI-image quota); with `--wait` the result includes an `imageGeneration` step so you can see why. AI images use the org's separate AI-image quota, not the post's slide credits.
+  - Best-effort: a completed post may still skip images (free plan / over AI-image quota); with `--wait` the result includes an `imageGeneration` step so you can see why. AI images use the org's separate AI-image quota, not what the post itself costs.
 - `--requestor-id <id>` — optional custom tracking ID
 - `--wait` — poll until completion and return the final output in one call
 
@@ -246,7 +246,7 @@ postnitro post output <embedPostId>
 - An edit **replaces every slide**, so send back the ones to keep too. `--file` takes the slides, or `post get`'s output, whose `slides` it reads.
 - The design keeps its `designId` and name, and its template's look and size and its brand unless `--template-id` or `--brand-id` gives new ones: a new template takes the slides into its look and size, and a new brand replaces the branding. A video keeps its style and audio unless `--motion-style`, `--sequence`, `--background-music-id` or the voiceover flags give new ones. Anything scheduled with it shows the edit.
 - `--response-type` is `DESIGN` (the default), `PDF` or `PNG`, or `MP4`/`DESIGN` for a video. Saved defaults don't apply to an edit, its template and brand included.
-- It also takes `--requestor-id`, the AI-image flags and `--wait`. It costs **1 credit per slide** sent.
+- It also takes `--requestor-id`, the AI-image flags and `--wait`. It's free on a v3 key, and costs **1 credit per slide** sent on a v2 key.
 - A post still being made has no design to read or edit yet: wait until it's `COMPLETED`. A slide whose title was turned off in the editor comes back without a `heading`; give it one, since import needs it.
 
 ---
@@ -348,7 +348,7 @@ postnitro import-and-schedule \
   --post-content '{"common":"..."}'
 ```
 
-Creates the design, waits for it, then schedules it — in one command. If creation succeeds but scheduling fails, the error includes the `designId` so you can retry scheduling **without re-creating** (and re-spending credits).
+Creates the design, waits for it, then schedules it — in one command. If creation succeeds but scheduling fails, the error includes the `designId` so you can retry scheduling **without re-creating** (and being charged again).
 
 ---
 
@@ -378,6 +378,10 @@ postnitro template delete <id>
 
 # A picture with no public link: its url goes in a slide's image or background_image
 postnitro media upload ./photo.jpg
+
+# The media library, and how much of the plan's storage is used; a file deleted to free it
+postnitro media list --type image
+postnitro media delete <id> --yes     # --force too when a post still shows it
 ```
 
 Templates, brands and pictures stay in the key's workspace: give each client its own workspace and key.
@@ -390,10 +394,10 @@ run the editor's commands on it, export it. Each prints the API's JSON.
 ```bash
 postnitro v3 templates --post-type carousel            # the templates (a classic editor one works too, in its look)
 postnitro v3 layouts --template-id <id>                # its slide layouts and the roles a role map fills
-postnitro v3 create --post-type carousel --template-id <id> --slides @slides.json   # 1 credit a slide
-postnitro v3 generate --context "Why small bakeries should post daily" --slide-count 6   # 2 credits a slide
+postnitro v3 create --post-type carousel --template-id <id> --slides @slides.json   # free
+postnitro v3 generate --context "Why small bakeries should post daily" --slide-count 6   # the plan's AI tokens
 
-# The round trip: each slide's HTML in a folder, edited, and only the changed slides written back (1 credit each)
+# The round trip: each slide's HTML in a folder, edited, and only the changed slides written back
 postnitro v3 get <designId> --out ./post
 postnitro v3 write <designId> --from ./post            # a new slide-*.html is added at the end
 postnitro v3 write <designId> --slide 2 --html ./two.html --revision 4

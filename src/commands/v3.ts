@@ -197,7 +197,7 @@ export function registerV3Commands(program: Command): void {
   addDesignOptions(
     v3
       .command("create")
-      .description("Make a design from your slides, or the template's slides when none are given (1 credit a slide)")
+      .description("Make a design from your slides, or the template's slides when none are given (free)")
       .option("--slides <json>", "The slides, as JSON or @file.json: a list, each as an import slide ({heading, …}), a role map ({preset, roles}) or HTML ({html})")
   ).action(
     action(async (opts, cmd: Command) => {
@@ -212,7 +212,7 @@ export function registerV3Commands(program: Command): void {
   );
 
   addGenerateOptions(
-    v3.command("generate").description("Nitro AI writes a post on a new design (2 credits a slide)")
+    v3.command("generate").description("Nitro AI writes a post on a new design (takes the plan's AI tokens)")
   ).action(
     action(async (opts, cmd: Command) => {
       const { client } = await clientFor(cmd);
@@ -224,7 +224,7 @@ export function registerV3Commands(program: Command): void {
     addGenerateOptions(
       v3
         .command("generate-and-schedule")
-        .description("Nitro AI writes a post on a new design, then it's scheduled or kept as a draft (2 credits a slide)")
+        .description("Nitro AI writes a post on a new design, then it's scheduled or kept as a draft (takes the plan's AI tokens)")
     )
       .requiredOption("--status <status>", "'DRAFT' or 'SCHEDULED'")
       .requiredOption("--scheduled-at <iso>", "ISO-8601 datetime, at least 5 minutes ahead")
@@ -232,7 +232,7 @@ export function registerV3Commands(program: Command): void {
   ).action(
     action(async (opts, cmd: Command) => {
       const { client } = await clientFor(cmd);
-      // The schedule's inputs read first, so a mistake in them costs no credits.
+      // The schedule's inputs read first, so a mistake in them costs nothing.
       const scheduleBase = await resolveScheduleBody(opts);
       const made = await client.generateV3Design(await generateBody(opts));
       const v3DesignId = made.design.id;
@@ -251,13 +251,13 @@ export function registerV3Commands(program: Command): void {
           design: made.design,
           slides: made.slides,
           embedPostId: made.embedPostId,
-          credits: made.credits,
+          aiTokens: made.aiTokens,
           scheduledPostId: scheduled.data.id,
           post: scheduled.data,
           ...(warnings.length ? { warnings } : {}),
         });
       } catch (error) {
-        // The post was made (and its credits taken): say which, so scheduling is tried again without making it again.
+        // The post was made (and its AI tokens taken): say which, so scheduling is tried again without making it again.
         const reason = error instanceof PostNitroApiError ? `PostNitro API Error (${error.statusCode}): ${error.message}` : error instanceof Error ? error.message : String(error);
         failWith(
           new Error(
@@ -294,7 +294,7 @@ export function registerV3Commands(program: Command): void {
     );
 
   v3.command("write <id>")
-    .description("Write slides as HTML: each replaces a slide, or adds one (1 credit a slide written)")
+    .description("Write slides as HTML: each replaces a slide, or adds one (free)")
     .option("--slide <ref>", "The slide to replace, by number or id; repeat it, each with its --html", collect, [])
     .option("--html <file>", "The HTML file for the --slide in the same place; repeat it", collect, [])
     .option("--add <file>", "A new slide's HTML file, added at the end; repeat it", collect, [])
@@ -341,7 +341,7 @@ export function registerV3Commands(program: Command): void {
     );
 
   v3.command("run <id>")
-    .description("Run the editor's commands on a design, saved together or not at all (1 credit; none when nothing changed)")
+    .description("Run the editor's commands on a design, saved together or not at all (free)")
     .requiredOption("--commands <json>", 'The commands, as JSON or @file.json: [{"name":"set_content","args":{…}}] (see `v3 commands`)')
     .option("--revision <n>", "The revision read: refused if the design was saved since")
     .option("--requestor-id <id>", "Your own id for the request, kept on its record")

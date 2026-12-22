@@ -35,4 +35,34 @@ export function registerMediaCommands(program: Command): void {
         printResult({ success: true, media: response.data.media });
       })
     );
+
+  media
+    .command("list")
+    .description("List the media library, newest first, with how much of the plan's storage is used (bytes)")
+    .option("--type <type>", "Only one kind: image, vector, audio or video")
+    .option("--page <n>", "Page number", "1")
+    .option("--limit <n>", "Results per page (max 100)", "20")
+    .action(
+      action(async (opts, cmd: Command) => {
+        const client = new PostNitroClient(await resolveApiKey(cmd.optsWithGlobals().apiKey));
+        const page = Number(opts.page);
+        const limit = Number(opts.limit);
+        const { media: files, total, storage } = (await client.listMedia(page, limit, opts.type)).data;
+        printResult({ media: files, total, storage, page, limit });
+      })
+    );
+
+  media
+    .command("delete <id>")
+    .description("Delete a file to free storage (can't be undone). Refused while a scheduled post uses it, or a post, template or brand shows it")
+    .option("--force", "Delete it even though posts, templates or brands show it, leaving them without it")
+    .option("--yes", "Confirm the destructive action (required — otherwise the command refuses to run)", false)
+    .action(
+      action(async (id: string, opts, cmd: Command) => {
+        if (!opts.yes) throw new Error("Refusing to delete a file without --yes. Pass --yes to confirm.");
+        const client = new PostNitroClient(await resolveApiKey(cmd.optsWithGlobals().apiKey));
+        const response = await client.deleteMedia(id, Boolean(opts.force));
+        printResult({ success: true, id, storage: response.data.storage });
+      })
+    );
 }

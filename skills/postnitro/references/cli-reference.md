@@ -137,7 +137,7 @@ postnitro post output <embedPostId>              # the edit's output
 - `edit` **replaces every slide**, in place: the design keeps its `designId` and name, and its template's look and size and its brand unless `--template-id` or `--brand-id` gives new ones; a video keeps its style and audio unless the flags change them. Anything scheduled with it shows the edit.
 - `--file` takes the slides (array or object, bare or under `slides`), so `get`'s output, changed, goes straight back; only its `slides` are read. `--slides` takes the same inline.
 - `--response-type` defaults to `DESIGN`; saved defaults don't apply, the template and brand included. The API checks it against the design's type (`MP4`/`DESIGN` for a video).
-- Costs **1 credit per slide** sent. A post still being made has no design yet: it's refused (`422`) until it completes. A slide whose title is off comes back without a `heading`, which import requires: add one.
+- Free on a v3 key; costs **1 credit per slide** sent on a v2 key. A post still being made has no design yet: it's refused (`422`) until it completes. A slide whose title is off comes back without a `heading`, which import requires: add one.
 
 ## audio
 
@@ -166,7 +166,7 @@ Opt-in AI image generation, available on **every** generate/import command (caro
 - `--image-context` is required whenever image generation is enabled — the CLI fails fast if it's missing.
 - The two enums are validated client-side (fails fast on a bad value).
 - **Best-effort:** the post still completes if image generation fails or isn't permitted. With `--wait`, the result includes `imageGeneration` (the `GENERATE_IMAGES` job step); a `FAILED` status there (e.g. free plan, or over the org's AI-image quota) means the post completed without images. Without `--wait`, the step appears in `status` logs.
-- **Credits:** AI images consume the organization's **separate AI-image quota** — the post's slide-based `credits` are unchanged. Free plans cannot generate AI images.
+- **Credits:** AI images consume the organization's **separate AI-image quota** — what the post itself costs is unchanged. Free plans cannot generate AI images.
 - Adds latency (real images are rendered); keep polling `status` until `COMPLETED`.
 
 ## social
@@ -236,14 +236,14 @@ Also accepts the [AI image generation](#ai-image-generation-generateimages) flag
 ```
 postnitro v3 create [--post-type carousel|image|video] [--template-id <id>] [--brand-id <id> | --no-brand]
                     [--name <name>] [--size <WxH> | --aspect-ratio <ratio>] [--theme <json|@file>]
-                    [--slides <json|@file>] [--requestor-id <id>]                      # 1 credit a slide made
+                    [--slides <json|@file>] [--requestor-id <id>]                      # free
 postnitro v3 generate --context <text> [--type text|article|x] [--instructions <text>] [--preset-id <id>]
-                      [--slide-count <1-20>] [ ...create's flags but --slides... ]     # 2 credits a slide
+                      [--slide-count <1-20>] [ ...create's flags but --slides... ]     # the plan's AI tokens
 postnitro v3 generate-and-schedule ...generate's flags... --status DRAFT|SCHEDULED --scheduled-at <iso>
                       [--file <json>] [--post-content] [--selected-accounts] [--*-post-settings] [--post-settings]
 postnitro v3 get <id> [--view html|json|all] [--slides <1,2|s_3>] [--out <dir>]        # free
 postnitro v3 write <id> [--slide <n|id> --html <file>]... [--add <file>]... [--from <dir>] [--revision <n>]
-postnitro v3 run <id> --commands <json|@file> [--revision <n>]                         # 1 credit; 0 if nothing changed
+postnitro v3 run <id> --commands <json|@file> [--revision <n>]                         # free
 postnitro v3 export <id> --format pdf|png|mp4 [--fps 30|60] [--download <path>] [--no-wait] [--timeout <s>]
 postnitro v3 export-status <id> <embedPostId> [--download <path>]
 postnitro v3 list [--source api|editor|ai] [--page] [--limit]

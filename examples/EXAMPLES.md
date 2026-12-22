@@ -20,7 +20,7 @@ chmod +x examples/basic-usage.sh
 # Safe: just authenticates and lists resources
 ./examples/basic-usage.sh
 
-# Actually generate a carousel (spends credits)
+# Actually generate a carousel (charged: AI tokens on a v3 key, credits on a v2 key)
 RUN_GENERATE=1 ./examples/basic-usage.sh
 
 # Generate AND schedule to your first LinkedIn account (creates a live post)

@@ -55,7 +55,7 @@ export function registerPostCommands(program: Command): void {
     .command("edit <embedPostId>")
     .description(
       "Replace ALL the slides of a post made through the API, in place: its design keeps its ID and name, and its template's look and size and its brand " +
-        "unless --template-id or --brand-id gives new ones (a video its style and audio, unless given), so scheduled posts show the edit. Read it with `post get` first and send back every slide to keep. 1 credit per slide"
+        "unless --template-id or --brand-id gives new ones (a video its style and audio, unless given), so scheduled posts show the edit. Read it with `post get` first and send back every slide to keep. Free on a v3 key, 1 credit per slide on a v2 key"
     )
     .option("--file <path>", "JSON file with the new slides: an array (carousel, video), one object (image), or `post get`'s output, whose slides it takes")
     .option("--slides <json>", "The new slides as inline JSON, in the same shapes. Overrides --file")

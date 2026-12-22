@@ -106,6 +106,13 @@ export interface UploadedMedia {
   size: number;
 }
 
+/** The workspace's media library, newest first, and what the organization's uploads take of its plan's storage. */
+export interface MediaList {
+  media: Array<{ id: string; url: string; type: string; name?: string; size: number | null; counted: boolean; createdAt: string }>;
+  total: number;
+  storage: { usedBytes: number; limitBytes: number };
+}
+
 export interface GenerateRequest extends V3Extras {
   postType: PostType;
   requestorId?: string;
@@ -621,7 +628,8 @@ export interface V3Made {
   slides: Array<{ id: string; number: number; preset: string | null; purpose: string | null; issues: string[] }>;
   outline: string;
   embedPostId: string;
-  credits: number;
+  /** The plan's AI tokens Nitro AI took to write it; absent when it wrote none. */
+  aiTokens?: number;
   [key: string]: unknown;
 }
 

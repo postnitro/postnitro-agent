@@ -20,6 +20,7 @@ import type {
   ThemeInput,
   V3Template,
   UploadedMedia,
+  MediaList,
   V3DesignList,
   V3Made,
   V3Read,
@@ -213,6 +214,15 @@ export class PostNitroClient {
   /** A picture kept in the workspace's media library, sent as its bytes. */
   uploadMedia(bytes: Uint8Array, contentType: string): Promise<PostNitroApiResponse<{ media: UploadedMedia }>> {
     return this.request("/media", { method: "POST", raw: { bytes, contentType } });
+  }
+
+  listMedia(page = 1, limit = 20, type?: string): Promise<PostNitroApiResponse<MediaList>> {
+    return this.request(`/media?page=${page}&limit=${limit}${type ? `&type=${encodeURIComponent(type)}` : ""}`, { method: "GET" });
+  }
+
+  /** `force` deletes a file a post, a template or a brand still shows. */
+  deleteMedia(mediaId: string, force = false): Promise<PostNitroApiResponse<{ id: string; storage: MediaList["storage"] }>> {
+    return this.request(`/media/${encodeURIComponent(mediaId)}${force ? "?force=true" : ""}`, { method: "DELETE" });
   }
 
   // ============================================================
