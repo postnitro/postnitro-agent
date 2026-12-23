@@ -363,7 +363,9 @@ The CLI learns a key's editor from the API on its first call. On a v3 key:
 - `--theme` sets colours and fonts on any generate, import or edit, and on `brand create | update`;
   `--aspect-ratio` (`4:5`, `9:16`, `1:1`, ...) sets a generate's or import's size over the template's (4:5 without
   one); `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
-- AI pictures (`--generate-images`) and video settings are made in the app's editor.
+- `--generate-images` makes AI pictures, 10 a post at most: they fill the layouts' empty photo spots first, and
+  a slide that shows a picture keeps it;
+- video settings are made in the app's editor.
 
 ```bash
 postnitro carousel generate --context "Why small bakeries should post daily" --slide-count 6 --aspect-ratio 9:16 \

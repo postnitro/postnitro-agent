@@ -45,7 +45,8 @@ on generate, import, edit and brands; `--aspect-ratio` (`4:5`, `9:16`, ...) a ge
 template's; `--slide-count` sets how many slides generate makes. `template create |
 get | update | duplicate | delete` give each client its own look; `media upload <file>` keeps a picture with no
 public link and prints its url for a slide's `image`; `media list` shows the library and the plan's storage used,
-and `media delete <id> --yes` frees some (ask the user first). AI pictures and video settings are made in the app.
+and `media delete <id> --yes` frees some (ask the user first). `--generate-images` makes AI
+pictures on a v3 key too, 10 a post at most, in empty photo spots first. Video settings are made in the app.
 
 `postnitro v3` works on a v3 design as HTML: `v3 create` (slides as import slides, role maps or `{html}`) or
 `v3 generate`; `v3 get ID --out dir` writes each slide's HTML, `v3 write ID --from dir` writes back the slides
