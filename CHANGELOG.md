@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-24
+
 PostNitro v3 (beta): the same commands make designs in the v3 editor on a v3 key, and `postnitro v3` works on them as HTML.
 
 ### Added
