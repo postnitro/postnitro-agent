@@ -38,8 +38,8 @@ PostNitro creates on-brand social media posts — multi-slide carousels, single 
 
 ## v3 keys
 
-A key made for PostNitro's v3 editor (every key made from v3's launch; the Embed settings show each key's version) makes v3 designs through the same commands; the CLI
-learns which from the API. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional; `--theme`
+A key made for PostNitro's v3 editor makes v3 designs through the same commands; the CLI learns which from the API,
+and PostNitro's Embed settings show each key's version. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional; `--theme`
 (JSON or `@file.json`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`) sets colours and fonts
 on generate, import, edit and brands; `--aspect-ratio` (`4:5`, `9:16`, ...) a generate's or import's size over the
 template's; `--slide-count` sets how many slides generate makes. `template create |
@@ -56,7 +56,7 @@ changed; `v3 run ID --commands …` runs the editor's commands (`v3 commands` li
 read: read it again.
 
 A v2 key's line on stderr says v2's API is deprecated (it stops on 1 March 2027): tell the user once, and suggest a
-new key from PostNitro's Embed settings.
+new key from PostNitro's Embed settings, on a plan with v3 keys (see Pricing).
 
 ## Core Workflow
 
@@ -359,7 +359,7 @@ command fails with `plan_not_supported`. For one post: `postnitro schedule get <
 7. **Facebook `link_carousel` rejected or failing** — it needs a `linkUrl` (absolute http(s) URL) when scheduled and 2–10 slides, and Facebook only accepts its card images for links on a domain the Page's business has verified. When unsure, use `postType:"carousel"` (multi-photo, no link needed). Facebook accounts are Pages, and a design is required to schedule.
 8. **Pinterest Pin rejected or failing** — `--pinterest-post-settings` (with `postType`) is required when a Pinterest board is selected and a design is attached, and a design is required to schedule. A `carousel` Pin takes 2–5 slides (1 slide publishes as an image Pin; more than 5 fails), `title` is max 100 chars, `link` must be an http(s) URL, and ultra-wide designs (wider than 21:9) are rejected. Pinterest accounts are boards — there is no board field.
 9. **Empty post** — a scheduled post needs either `--design-id` or non-empty `--post-content`.
-10. **Destructive commands** — `social disconnect`, `schedule delete` and `media delete` require `--yes`.
+10. **Destructive commands** — `social disconnect`, `schedule delete`, `media delete` and `template delete` require `--yes`.
 11. **`SCHEDULED` publishes live** — use `DRAFT` when unsure; confirm time/account with the user first.
 12. **`responseType`** — the CLI defaults to `PDF` (pass `--response-type PNG` for individual slide images, or `DESIGN` to skip rendering and only create the design). Note: the underlying API now defaults to `DESIGN` when omitted, but the CLI always sends `PDF` explicitly, so CLI behavior is unchanged.
 13. **What it costs depends on the key** — a v3 key has no credits: import and edit are free, and AI generation takes the plan's AI tokens (usually 1,000 to 6,000 for a short post). A v2 key takes API credits: AI generation ≈ 2/slide, import and edit ≈ 1/slide. Warn before large batches.
@@ -369,7 +369,7 @@ command fails with `plan_not_supported`. For one post: `postnitro schedule get <
 
 The API requires a **paid subscription** — there is no free tier, and free accounts cannot call it. See **https://postnitro.ai/plans** for current plans.
 
-- **v3 keys** (Creator+ and Team+ plans): no API credits. Import, edits, templates and schedules are free; AI generation takes the plan's AI tokens, usually 1,000 to 6,000 for a short post (`aiTokens` in the answer); uploaded pictures count towards the plan's storage.
+- **v3 keys** (the Creator+ and Team+ plans, and any paid plan that still has an API credits pack): no API credits. Import, edits, templates and schedules are free; AI generation takes the plan's AI tokens, usually 1,000 to 6,000 for a short post (`aiTokens` in the answer); uploaded pictures count towards the plan's storage.
 - **v2 keys** (until 1 March 2027): API credits, ~1 per slide imported or edited, ~2 per slide AI writes.
 
 ## Supporting Resources

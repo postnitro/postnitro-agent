@@ -30,6 +30,8 @@ export function registerTemplateCommands(program: Command): void {
             aspectRatio: t.size?.id ?? null,
             width: t.size?.dimensions?.width ?? null,
             height: t.size?.dimensions?.height ?? null,
+            ...(t.version !== undefined ? { version: t.version } : {}),
+            ...(t.deprecated ? { deprecated: true } : {}),
           })),
           page: Number(opts.page),
           limit: Number(opts.limit),
@@ -97,9 +99,11 @@ export function registerTemplateCommands(program: Command): void {
 
   template
     .command("delete <id>")
-    .description(`Delete one of the workspace's templates; designs made from it are kept (${V3_ONLY})`)
+    .description(`Delete one of the workspace's templates (can't be undone); designs made from it are kept (${V3_ONLY})`)
+    .option("--yes", "Confirm the destructive action (required — otherwise the command refuses to run)", false)
     .action(
-      action(async (id: string, _opts, cmd: Command) => {
+      action(async (id: string, opts, cmd: Command) => {
+        if (!opts.yes) throw new Error("Refusing to delete a template without --yes. Pass --yes to confirm.");
         await (await client(cmd)).deleteTemplate(id);
         printResult({ success: true, id });
       })

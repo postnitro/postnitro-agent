@@ -354,8 +354,9 @@ Creates the design, waits for it, then schedules it — in one command. If creat
 
 ### v3 keys: themes, templates and pictures
 
-Keys made for PostNitro's v3 editor (every key made from v3's launch; PostNitro's Embed settings show each
-key's version) make v3 designs through the same commands.
+Keys made for PostNitro's v3 editor make v3 designs through the same commands. On the Creator+ and Team+ plans,
+and on any paid plan that still has an API credits pack, a key made now in PostNitro's Embed settings is a v3 key;
+the settings show each key's version. v3's API is in beta.
 The CLI learns a key's editor from the API on its first call. On a v3 key:
 
 - `--template-id`, `--brand-id` and `--preset-id` are optional (left out: the post type's starting slides,
@@ -376,7 +377,7 @@ postnitro template create --name "Acme" --base-template-id <id> --theme @acme-th
 postnitro template get <id>
 postnitro template update <id> --theme '{"colors":{"accent":"#FF6B00"}}'   # --theme null resets it
 postnitro template duplicate <id> --name "Acme (winter)"
-postnitro template delete <id>
+postnitro template delete <id> --yes   # designs made from it are kept
 
 # A picture with no public link: its url goes in a slide's image or background_image
 postnitro media upload ./photo.jpg
@@ -420,9 +421,10 @@ postnitro v3 generate-and-schedule --context "Our winter menu" --status SCHEDULE
 refuses a write when the design was saved since it was read (in the editor too); `--from` uses the revision the
 folder was read at.
 
-**v2 keys** (made before v3's launch) make designs in the classic editor, whose API is deprecated and stops on
-1 March 2027. The CLI says so once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. Make a new key in
-PostNitro's Embed settings to move to v3: the same commands keep working.
+**v2 keys** make designs in the classic editor, whose API is deprecated and stops on 1 March 2027. The CLI says so
+once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. To move to v3, make a new key in PostNitro's Embed
+settings on a plan with v3 keys: the same commands keep working
+([Moving to v3 keys](https://postnitro.ai/docs/embed/api/v3-migration)).
 
 ### Brand Kits
 

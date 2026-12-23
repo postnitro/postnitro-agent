@@ -336,6 +336,9 @@ export interface TemplateItem {
   id: string;
   name: string;
   size: { id: string; dimensions: { width: number; height: number } };
+  /** On a v3 key: 3, or 2 for a classic editor's template, which still works, in its look. */
+  version?: number;
+  deprecated?: boolean;
 }
 
 export interface BrandItem {

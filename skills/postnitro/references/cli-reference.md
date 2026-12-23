@@ -43,6 +43,22 @@ postnitro brand update <id> ...same as create...
 ```
 `--data` (inline JSON object) overrides `--file`, which overrides the individual flags.
 
+On a v3 key, `template list` gives each template's `version`: v3 ones first, then the classic editor's (`2`, `deprecated`), which still work, in their look. `brand create | update` also take `--theme <json|@file>` (`null` clears it).
+
+## template and media (v3 keys only)
+
+```
+postnitro template create --name <name> (--base-template-id <id> | --post-type CAROUSEL|IMAGE|VIDEO) [--theme <json|@file>]
+postnitro template get <id>
+postnitro template update <id> [--name <name>] [--theme <json|@file|null>]
+postnitro template duplicate <id> [--name <name>]
+postnitro template delete <id> --yes                               # designs made from it are kept
+postnitro media upload <file>                                      # .png .jpg .gif .webp .avif, 10 MB at most
+postnitro media list [--type image|vector|audio|video] [--page <n>] [--limit <n>]   # with the storage used
+postnitro media delete <id> --yes [--force]
+```
+`--theme`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`. `media delete` is refused while a scheduled post uses the file, or a post, template or brand shows it (`--force` deletes it from those).
+
 ## carousel
 
 ```
