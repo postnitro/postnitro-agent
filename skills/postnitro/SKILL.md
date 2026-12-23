@@ -36,6 +36,28 @@ PostNitro creates on-brand social media posts — multi-slide carousels, single 
 
 > **When NOT to use:** as a general social-media strategy advisor when no content is being produced. *(PostNitro composes with other tools — e.g., create a carousel here, then schedule it elsewhere — so pairing it with another scheduler is fine.)*
 
+## v3 keys
+
+A key made for PostNitro's v3 editor makes v3 designs through the same commands; the CLI learns which from the API,
+and PostNitro's Embed settings show each key's version. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional; `--theme`
+(JSON or `@file.json`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`) sets colours and fonts
+on generate, import, edit and brands; `--aspect-ratio` (`4:5`, `9:16`, ...) a generate's or import's size over the
+template's; `--slide-count` sets how many slides generate makes. `template create |
+get | update | duplicate | delete` give each client its own look; `media upload <file>` keeps a picture with no
+public link and prints its url for a slide's `image`; `media list` shows the library and the plan's storage used,
+and `media delete <id> --yes` frees some (ask the user first). `--generate-images` makes AI
+pictures on a v3 key too, 10 a post at most, in empty photo spots first. Video settings are made in the app.
+
+`postnitro v3` works on a v3 design as HTML: `v3 create` (slides as import slides, role maps or `{html}`) or
+`v3 generate`; `v3 get ID --out dir` writes each slide's HTML, `v3 write ID --from dir` writes back the slides
+changed; `v3 run ID --commands …` runs the editor's commands (`v3 commands` lists them);
+`v3 export ID --format pdf|png|mp4 --download path`; `v3 generate-and-schedule`, or `schedule create
+--v3-design-id`. Only `v3 generate` costs: the plan's AI tokens. A 409 means the design was saved since it was
+read: read it again.
+
+A v2 key's line on stderr says v2's API is deprecated (it stops on 1 March 2027): tell the user once, and suggest a
+new key from PostNitro's Embed settings, on a plan with v3 keys (see Pricing).
+
 ## Core Workflow
 
 Every create command is asynchronous — `--wait` handles the polling and returns the finished output (including `designId` and `editorUrl`) in one call.
@@ -100,7 +122,7 @@ postnitro video import --file ./scenes.json --response-type MP4 --wait
 ```
 
 - **Carousel** (`--slides`, array): exactly 1 `starting_slide` (first), ≥1 `body_slide`, exactly 1 `ending_slide` (last); `heading` required on every slide. Run `postnitro carousel import-template` for the schema. Ready-to-use: [examples/import-default.json](examples/import-default.json), [examples/import-infographics.json](examples/import-infographics.json).
-- **Image** (`--slide`, one object): fields `heading` (required), `sub_heading`, `description`, `cta_button`, `image`, `background_image` (plus infographic — see step 2). Sending an array here is rejected. Run `postnitro image import-template` for the schema.
+- **Image** (`--slide`, one object): fields `heading` (required), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, and on a v3 key `background_color` and `text_color` (carousel slides take them too) (plus infographic — see step 2). Sending an array here is rejected. Run `postnitro image import-template` for the schema.
 - **Video** (`--slides`, array): the carousel rules exactly — each slide becomes a scene, in order. Run `postnitro video import-template` for the schema and the motion settings.
 
 ### 2. Options for any create command
@@ -234,7 +256,7 @@ postnitro post edit <embedPostId> --file post.json --wait
 
 - An edit **replaces every slide**: read first, and send back every slide to keep. `--file` takes `post get`'s output (it reads only `slides`), or the slides alone; `--slides` takes them inline — an array for a carousel or video, one object for an image.
 - The design keeps its `designId` and name, and its template's look and size and its brand unless `--template-id`/`--brand-id` give new ones (a video its style and audio, unless `--motion-style`/`--sequence`/`--background-music-id`/`--voiceover` change them), so anything already scheduled with it shows the edit. No need to reschedule.
-- `--response-type` defaults to `DESIGN` (saved defaults don't apply, nor a saved template or brand); `PDF`/`PNG`, or `MP4` for a video, re-render it. It costs 1 credit per slide sent.
+- `--response-type` defaults to `DESIGN` (saved defaults don't apply, nor a saved template or brand); `PDF`/`PNG`, or `MP4` for a video, re-render it. It's free on a v3 key, and costs 1 credit per slide sent on a v2 key.
 - A post still being made has no design to read or edit yet: wait for `--wait` or `COMPLETED`. A slide whose title was turned off in the editor comes back without a `heading`; add one before sending it back.
 
 ## Common Patterns
@@ -337,19 +359,18 @@ command fails with `plan_not_supported`. For one post: `postnitro schedule get <
 7. **Facebook `link_carousel` rejected or failing** — it needs a `linkUrl` (absolute http(s) URL) when scheduled and 2–10 slides, and Facebook only accepts its card images for links on a domain the Page's business has verified. When unsure, use `postType:"carousel"` (multi-photo, no link needed). Facebook accounts are Pages, and a design is required to schedule.
 8. **Pinterest Pin rejected or failing** — `--pinterest-post-settings` (with `postType`) is required when a Pinterest board is selected and a design is attached, and a design is required to schedule. A `carousel` Pin takes 2–5 slides (1 slide publishes as an image Pin; more than 5 fails), `title` is max 100 chars, `link` must be an http(s) URL, and ultra-wide designs (wider than 21:9) are rejected. Pinterest accounts are boards — there is no board field.
 9. **Empty post** — a scheduled post needs either `--design-id` or non-empty `--post-content`.
-10. **Destructive commands** — `social disconnect` and `schedule delete` require `--yes`.
+10. **Destructive commands** — `social disconnect`, `schedule delete`, `media delete` and `template delete` require `--yes`.
 11. **`SCHEDULED` publishes live** — use `DRAFT` when unsure; confirm time/account with the user first.
 12. **`responseType`** — the CLI defaults to `PDF` (pass `--response-type PNG` for individual slide images, or `DESIGN` to skip rendering and only create the design). Note: the underlying API now defaults to `DESIGN` when omitted, but the CLI always sends `PDF` explicitly, so CLI behavior is unchanged.
-13. **Credits vary** — AI generation ≈ 2 credits/slide; content import ≈ 1 credit/slide; an edit 1 credit per slide sent. Warn before large batches.
+13. **What it costs depends on the key** — a v3 key has no credits: import and edit are free, and AI generation takes the plan's AI tokens (usually 1,000 to 6,000 for a short post). A v2 key takes API credits: AI generation ≈ 2/slide, import and edit ≈ 1/slide. Warn before large batches.
 14. **An edit drops slides you didn't send** — `post edit` replaces them all. Start from `post get`.
 
-## Credits & Pricing
+## Pricing
 
-The Embed API requires a **paid subscription** — there is no free tier, and free accounts cannot call the API. See **https://postnitro.ai/plans** for current plans and credit allowances.
+The API requires a **paid subscription** — there is no free tier, and free accounts cannot call it. See **https://postnitro.ai/plans** for current plans.
 
-Approximate usage cost (observed):
-- Content import: ~1 credit per slide
-- AI generation: ~2 credits per slide
+- **v3 keys** (the Creator+ and Team+ plans, and any paid plan that still has an API credits pack): no API credits. Import, edits, templates and schedules are free; AI generation takes the plan's AI tokens, usually 1,000 to 6,000 for a short post (`aiTokens` in the answer); uploaded pictures count towards the plan's storage.
+- **v2 keys** (until 1 March 2027): API credits, ~1 per slide imported or edited, ~2 per slide AI writes.
 
 ## Supporting Resources
 
@@ -425,5 +446,5 @@ postnitro import-and-schedule --slides '{"slides":[...]}' --status SCHEDULED --s
 - `status: SCHEDULED` creates a **live** post that will publish — confirm the time and account with the user, or use `DRAFT` when unsure.
 - Parse stdout as JSON; on failure read `.error.message` from stderr and fix the inputs.
 - To answer "how did my posts do?", read them back with `--with-analytics` (Pattern 9) rather than guessing from publish status.
-- Warn about credit costs before large batches (AI generation is ~2× the cost of import).
+- Warn about costs before large batches (AI generation takes AI tokens on a v3 key, ~2 credits a slide on a v2 key).
 - If the user doesn't specify a platform, suggest LinkedIn (most common carousel use case) and remember PDF carousels post there as `document`.

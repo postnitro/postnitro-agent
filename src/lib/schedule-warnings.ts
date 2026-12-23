@@ -7,7 +7,7 @@ import type { ScheduledPostRequest } from "./types.js";
  */
 export function scheduleWarnings(req: ScheduledPostRequest): string[] {
   const warnings: string[] = [];
-  const hasDesign = typeof req.designId === "string" && req.designId.length > 0;
+  const hasDesign = [req.designId, req.v3DesignId].some((id) => typeof id === "string" && id.length > 0);
   const withMedia: string[] = [];
   if (req.instagramPostSettings) withMedia.push(`Instagram (${req.instagramPostSettings.postType})`);
   if (req.tiktokPostSettings) withMedia.push(`TikTok (${req.tiktokPostSettings.postType})`);

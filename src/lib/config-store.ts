@@ -99,8 +99,10 @@ export async function resolveGenerationDefaults(
     brands: () => Promise<Array<{ id: string; label: string }>>;
     presets: () => Promise<Array<{ id: string; label: string }>>;
   },
-  options: { requirePreset?: boolean } = {}
-): Promise<{ templateId: string; brandId: string; presetId?: string; responseType: SavedResponseType }> {
+  options: { requirePreset?: boolean; v3?: boolean } = {}
+): Promise<{ templateId?: string; brandId?: string; presetId?: string; responseType: SavedResponseType; v3: boolean }> {
+  // A v3 key needs neither a template, a brand nor a preset: only what was given or saved is sent.
+  const v3 = options.v3 === true;
   const saved = await getDefaults(apiKey);
 
   let templateId = params.templateId || saved?.templateId;
@@ -110,13 +112,36 @@ export async function resolveGenerationDefaults(
   // DESIGN default never applies to us — omitting the flag still yields a rendered file.
   const responseType = normalizeResponseType(params.responseType) ?? saved?.responseType ?? "PDF";
 
-  if (!templateId) templateId = await autoSelectSingle(fetchCandidates.templates, "templateId", "postnitro template list");
-  if (!brandId) brandId = await autoSelectSingle(fetchCandidates.brands, "brandId", "postnitro brand list");
-  if (!presetId && options.requirePreset) {
+  if (!templateId && !v3) templateId = await autoSelectSingle(fetchCandidates.templates, "templateId", "postnitro template list");
+  if (!brandId && !v3) brandId = await autoSelectSingle(fetchCandidates.brands, "brandId", "postnitro brand list");
+  if (!presetId && options.requirePreset && !v3) {
     presetId = await autoSelectSingle(fetchCandidates.presets, "presetId", "postnitro preset list");
   }
 
-  return { templateId, brandId, presetId, responseType };
+  return { templateId, brandId, presetId, responseType, v3 };
+}
+
+/**
+ * Whether to print v2's deprecation line now: once a day (the owner's plan, CL-04), never when
+ * POSTNITRO_NO_DEPRECATION=1. Kept in the config folder by date.
+ */
+export async function deprecationLineDue(): Promise<boolean> {
+  if (process.env.POSTNITRO_NO_DEPRECATION === "1") return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const file = join(CONFIG_DIR, "deprecation.json");
+  try {
+    const raw = JSON.parse(await readFile(file, "utf-8")) as { shownOn?: string };
+    if (raw.shownOn === today) return false;
+  } catch {
+    // not shown yet
+  }
+  try {
+    await mkdir(CONFIG_DIR, { recursive: true });
+    await writeFile(file, JSON.stringify({ shownOn: today }));
+  } catch {
+    // a read-only home: shown every time rather than never
+  }
+  return true;
 }
 
 async function autoSelectSingle(

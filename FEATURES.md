@@ -26,7 +26,13 @@ What the PostNitro CLI can do.
 
 ## Reading & editing posts
 - **`post get <embedPostId>`** reads a post made through the API in the shape import takes, with its brand.
-- **`post edit <embedPostId>`** replaces all its slides in place (`--file`, which takes `post get`'s output, or `--slides`), keeping its `designId`, so a scheduled post shows the edit. 1 credit per slide.
+- **`post edit <embedPostId>`** replaces all its slides in place (`--file`, which takes `post get`'s output, or `--slides`), keeping its `designId`, so a scheduled post shows the edit. Free on a v3 key, 1 credit per slide on a v2 key.
+
+## v3 designs (on a v3 key)
+- **The same commands make designs in PostNitro's v3 editor** when the key is a v3 one, with `--theme`, `--aspect-ratio` and `--slide-count`; no template, brand or preset needed.
+- **`postnitro v3`** makes a design from slides or with Nitro AI, reads and writes its slides as HTML (`v3 get --out`, `v3 write --from`), runs the editor's commands (`v3 run`), exports a PDF, PNGs or an MP4 (`v3 export`), and makes and schedules in one step.
+- **`template create | get | update | duplicate | delete`** give each client its own look.
+- **`media upload | list | delete`** keep pictures with no public link, and show the plan's storage.
 
 ## Audio
 - **`audio list`** returns the workspace's audio tracks with the IDs used by `--background-music-id` and a reel's `postSettings.backgroundMusicId`.
@@ -36,7 +42,7 @@ What the PostNitro CLI can do.
 ## AI image generation (opt-in)
 - **`--generate-images`** on any generate/import command (and `generate-and-schedule`) generates AI images and bakes them into the design before rendering.
 - Tune with **`--image-placement`** (`auto`/`background`/`in-line`), **`--image-strategy`** (`strategic`/`all`), and **`--image-context`**.
-- Best-effort: `--wait` surfaces the `GENERATE_IMAGES` step as `imageGeneration`. Uses the org's separate AI-image quota (not slide credits); unavailable on the free plan.
+- Best-effort: `--wait` surfaces the `GENERATE_IMAGES` step as `imageGeneration`. Uses the org's separate AI-image quota (not what the post itself costs); unavailable on the free plan.
 
 ## Async handling
 - **`--wait`** polls generation/import to completion and returns the final output — including the `designId` and `editorUrl` — in a single call.

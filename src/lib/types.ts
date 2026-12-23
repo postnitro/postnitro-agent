@@ -73,12 +73,53 @@ export interface GenerateImagesConfig {
   imageStrategy?: ImageStrategy;
 }
 
-export interface GenerateRequest {
+/** Colours and fonts over a v3 design's template and brand (v3 keys only). */
+export interface ThemeInput {
+  colors?: Partial<Record<"background" | "surface" | "card" | "text" | "muted" | "primary" | "accent", string>>;
+  fonts?: Partial<Record<"heading" | "body", string>>;
+}
+
+/** What only a v3 key takes on generate, import and edit. */
+export interface V3Extras {
+  theme?: ThemeInput;
+  /** Generate only: how many slides Nitro AI makes (1 to 20; 5 by default). */
+  slideCount?: number;
+  /** Generate and import: the post's aspect ratio, over its template's; left out, the template's, or 4:5. */
+  aspectRatio?: "1:1" | "4:5" | "3:4" | "2:3" | "9:16" | "4:3" | "16:9";
+}
+
+export interface V3Template {
+  id: string;
+  name: string;
+  postType: PostType;
+  previewUrl: string | null;
+  scope: string;
+  size?: { w: number; h: number };
+  theme?: { colors: Record<string, string>; fonts: Record<string, string> };
+  slides?: Array<{ number: number; preset: string | null; name: string | null }>;
+}
+
+export interface UploadedMedia {
+  id: string;
+  url: string;
+  mimeType: string;
+  size: number;
+}
+
+/** The workspace's media library, newest first, and what the organization's uploads take of its plan's storage. */
+export interface MediaList {
+  media: Array<{ id: string; url: string; type: string; name?: string; size: number | null; counted: boolean; createdAt: string }>;
+  total: number;
+  storage: { usedBytes: number; limitBytes: number };
+}
+
+export interface GenerateRequest extends V3Extras {
   postType: PostType;
   requestorId?: string;
-  templateId: string;
-  brandId: string;
-  presetId: string;
+  /** Required on a v2 key; a v3 key works without (the type's starting slides, no brand, no preset). */
+  templateId?: string;
+  brandId?: string;
+  presetId?: string;
   responseType?: ResponseType;
   aiGeneration: AiGenerationConfig;
   generateImages?: GenerateImagesConfig;
@@ -93,6 +134,10 @@ export interface Slide {
   description?: string;
   image?: string;
   background_image?: string;
+  /** v3 keys: the slide's own background colour or gradient. */
+  background_color?: string;
+  /** v3 keys: the slide's own text colour. */
+  text_color?: string;
   cta_button?: string;
   layoutType?: "default" | "infographic";
   layoutConfig?: InfographicLayoutConfig;
@@ -136,15 +181,19 @@ export interface ImageSlide {
   cta_button?: string;
   image?: string;
   background_image?: string;
+  /** v3 keys: the slide's own background colour or gradient. */
+  background_color?: string;
+  /** v3 keys: the slide's own text colour. */
+  text_color?: string;
   layoutType?: "default" | "infographic";
   layoutConfig?: InfographicLayoutConfig;
 }
 
-export interface ImportCarouselRequest {
+export interface ImportCarouselRequest extends V3Extras {
   postType: "CAROUSEL";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   /** CAROUSEL takes an array of typed slides (1 starting, ≥1 body, 1 ending). */
   slides: Slide[];
@@ -155,22 +204,22 @@ export interface ImportCarouselRequest {
  * VIDEO shares the carousel import shape — an array of typed slides, one per
  * scene — plus `videoSettings` for the render.
  */
-export interface ImportVideoRequest {
+export interface ImportVideoRequest extends V3Extras {
   postType: "VIDEO";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   slides: Slide[];
   generateImages?: GenerateImagesConfig;
   videoSettings?: VideoSettings;
 }
 
-export interface ImportImageRequest {
+export interface ImportImageRequest extends V3Extras {
   postType: "IMAGE";
   requestorId?: string;
-  templateId: string;
-  brandId: string;
+  templateId?: string;
+  brandId?: string;
   responseType?: ResponseType;
   /** IMAGE takes a single slide object (not an array). */
   slides: ImageSlide;
@@ -270,7 +319,7 @@ export interface DesignContent {
  * its embedPostId (its own or an edit's). Its design keeps its designId, name,
  * look, size and brand.
  */
-export interface EditPostRequest {
+export interface EditPostRequest extends V3Extras {
   embedPostId: string;
   slides: Slide[] | ImageSlide;
   /** A new template or brand for the design; omitted, it keeps its own. */
@@ -287,6 +336,9 @@ export interface TemplateItem {
   id: string;
   name: string;
   size: { id: string; dimensions: { width: number; height: number } };
+  /** On a v3 key: 3, or 2 for a classic editor's template, which still works, in its look. */
+  version?: number;
+  deprecated?: boolean;
 }
 
 export interface BrandItem {
@@ -322,6 +374,8 @@ export interface BrandInput {
   showName: boolean;
   showHandle: boolean;
   showImage: boolean;
+  /** v3 keys only: the brand's colours and fonts, over a v3 template's; null clears it. */
+  theme?: ThemeInput | null;
 }
 
 // ============================================================
@@ -475,6 +529,8 @@ export interface ScheduledPostRequest {
   status: ScheduleStatus;
   scheduledAt: string;
   designId?: string | null;
+  /** A v3 design (`postnitro v3`), instead of designId. On a v3 key, designId is taken as a v3 design's too. */
+  v3DesignId?: string | null;
   postContent?: SchedulePostContent;
   selectedAccounts?: string[];
   instagramPostSettings?: InstagramPostSettings;
@@ -539,4 +595,75 @@ export interface ScheduledPost {
   }>;
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================
+// v3 designs (v3 keys only): the /v3 routes' answers, as the web app gives them
+// ============================================================
+
+/** A v3 design, as every v3 answer gives it. */
+export interface V3Design {
+  id: string;
+  name: string;
+  postType: "CAROUSEL" | "IMAGE" | "VIDEO";
+  designType: string;
+  size: { w: number; h: number };
+  revision: number;
+  source: string;
+  templateId: string | null;
+  brandId: string | null;
+  thumbnailUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+  editorUrl: string;
+  version: 3;
+}
+
+export interface V3DesignList {
+  designs: V3Design[];
+  total: number;
+  [key: string]: unknown;
+}
+
+/** A design made, from slides or by Nitro AI. */
+export interface V3Made {
+  design: V3Design;
+  slides: Array<{ id: string; number: number; preset: string | null; purpose: string | null; issues: string[] }>;
+  outline: string;
+  embedPostId: string;
+  /** The plan's AI tokens Nitro AI took to write it; absent when it wrote none. */
+  aiTokens?: number;
+  [key: string]: unknown;
+}
+
+/** A design read: its slides' HTML (`view=html`), its document (`view=json`), or both. */
+export interface V3Read {
+  design: V3Design;
+  theme?: Record<string, string>;
+  outline?: string;
+  slides: Array<{ id: string; number: number; name: string | null; purpose: string | null; preset: string | null; html?: string }>;
+  document?: unknown;
+  bindings?: Record<string, string>;
+  [key: string]: unknown;
+}
+
+/** One slide written: `slide` (its id or number) replaces it; `index` (from 0), or neither, adds one. */
+export interface V3SlideWrite {
+  slide?: string | number;
+  index?: number;
+  html: string;
+}
+
+/** An export's answer: a PDF's or PNG ZIP's link, or an MP4's progress and, once done, its link. */
+export interface V3Export {
+  format?: string;
+  status?: string;
+  url?: string;
+  downloadId?: string;
+  embedPostId?: string;
+  progress?: number;
+  estimatedMs?: number;
+  error?: string;
+  design?: V3Design;
+  [key: string]: unknown;
 }

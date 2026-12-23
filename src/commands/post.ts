@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { v3Extras } from "../lib/v3.js";
 import { printResult, action } from "../lib/output.js";
 import {
   clientFor,
@@ -54,7 +55,7 @@ export function registerPostCommands(program: Command): void {
     .command("edit <embedPostId>")
     .description(
       "Replace ALL the slides of a post made through the API, in place: its design keeps its ID and name, and its template's look and size and its brand " +
-        "unless --template-id or --brand-id gives new ones (a video its style and audio, unless given), so scheduled posts show the edit. Read it with `post get` first and send back every slide to keep. 1 credit per slide"
+        "unless --template-id or --brand-id gives new ones (a video its style and audio, unless given), so scheduled posts show the edit. Read it with `post get` first and send back every slide to keep. Free on a v3 key, 1 credit per slide on a v2 key"
     )
     .option("--file <path>", "JSON file with the new slides: an array (carousel, video), one object (image), or `post get`'s output, whose slides it takes")
     .option("--slides <json>", "The new slides as inline JSON, in the same shapes. Overrides --file")
@@ -63,12 +64,13 @@ export function registerPostCommands(program: Command): void {
     .option("--response-type <type>", "Output format: DESIGN (default, skips rendering) | PDF | PNG, or for a video MP4 | DESIGN. Saved defaults don't apply")
     .option("--requestor-id <id>", "Optional custom tracking ID")
     .option("--wait", "Poll until the edit completes and print the final output", false);
-  addVideoOptions(addImageGenerationOptions(edit)).action(
+  addVideoOptions(addImageGenerationOptions(edit, { edit: true })).action(
     action(async (editedPostId: string, opts, cmd: Command) => {
       const { client } = await clientFor(cmd);
       const slides = await resolveEditSlides(opts.slides, opts.file, { inline: "--slides", file: "--file" });
 
       const initResponse = await client.initiateEdit({
+        ...(await v3Extras(opts)),
         embedPostId: editedPostId,
         slides,
         templateId: opts.templateId,

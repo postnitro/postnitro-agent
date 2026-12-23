@@ -140,7 +140,7 @@ The slides value can be a bare array or `{ "slides": [...] }`. Complete examples
   - `--image-context <text>` — **required when generating images**: a short visual brief guiding the image prompts
   - `--image-placement auto|background|in-line` — where images go (default `auto`, AI decides per slide)
   - `--image-strategy strategic|all` — which slides get images (`strategic` ≈ 50%, default; `all` = every eligible slide)
-  - Best-effort: a completed post may still skip images (free plan / over AI-image quota); with `--wait` the result includes an `imageGeneration` step so you can see why. AI images use the org's separate AI-image quota, not the post's slide credits.
+  - Best-effort: a completed post may still skip images (free plan / over AI-image quota); with `--wait` the result includes an `imageGeneration` step so you can see why. AI images use the org's separate AI-image quota, not what the post itself costs.
 - `--requestor-id <id>` — optional custom tracking ID
 - `--wait` — poll until completion and return the final output in one call
 
@@ -165,7 +165,7 @@ postnitro image status <embedPostId>
 postnitro image output <embedPostId>
 ```
 
-Unlike `carousel import` (an array of typed slides), `image import` takes **one slide object** via `--slide` (or `--file`) with only these fields: `heading` (**required**), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, plus `layoutType`/`layoutConfig` for the infographic layout (same schema as carousels — every column/item needs a caller-provided `id`). All other options — `--template-id`, `--brand-id`, `--response-type`, `--generate-images` (AI images), `--wait`, … — match the carousel commands. The output `editorUrl` opens in the image editor.
+Unlike `carousel import` (an array of typed slides), `image import` takes **one slide object** via `--slide` (or `--file`) with only these fields: `heading` (**required**), `sub_heading`, `description`, `cta_button`, `image`, `background_image`, on a v3 key `background_color` and `text_color` (the slide's own background and text colour; carousel slides take them too), plus `layoutType`/`layoutConfig` for the infographic layout (same schema as carousels — every column/item needs a caller-provided `id`). All other options — `--template-id`, `--brand-id`, `--response-type`, `--generate-images` (AI images), `--wait`, … — match the carousel commands. The output `editorUrl` opens in the image editor.
 
 ---
 
@@ -246,7 +246,7 @@ postnitro post output <embedPostId>
 - An edit **replaces every slide**, so send back the ones to keep too. `--file` takes the slides, or `post get`'s output, whose `slides` it reads.
 - The design keeps its `designId` and name, and its template's look and size and its brand unless `--template-id` or `--brand-id` gives new ones: a new template takes the slides into its look and size, and a new brand replaces the branding. A video keeps its style and audio unless `--motion-style`, `--sequence`, `--background-music-id` or the voiceover flags give new ones. Anything scheduled with it shows the edit.
 - `--response-type` is `DESIGN` (the default), `PDF` or `PNG`, or `MP4`/`DESIGN` for a video. Saved defaults don't apply to an edit, its template and brand included.
-- It also takes `--requestor-id`, the AI-image flags and `--wait`. It costs **1 credit per slide** sent.
+- It also takes `--requestor-id`, the AI-image flags and `--wait`. It's free on a v3 key, and costs **1 credit per slide** sent on a v2 key.
 - A post still being made has no design to read or edit yet: wait until it's `COMPLETED`. A slide whose title was turned off in the editor comes back without a `heading`; give it one, since import needs it.
 
 ---
@@ -348,9 +348,83 @@ postnitro import-and-schedule \
   --post-content '{"common":"..."}'
 ```
 
-Creates the design, waits for it, then schedules it — in one command. If creation succeeds but scheduling fails, the error includes the `designId` so you can retry scheduling **without re-creating** (and re-spending credits).
+Creates the design, waits for it, then schedules it — in one command. If creation succeeds but scheduling fails, the error includes the `designId` so you can retry scheduling **without re-creating** (and being charged again).
 
 ---
+
+### v3 keys: themes, templates and pictures
+
+Keys made for PostNitro's v3 editor make v3 designs through the same commands. On the Creator+ and Team+ plans,
+and on any paid plan that still has an API credits pack, a key made now in PostNitro's Embed settings is a v3 key;
+the settings show each key's version. v3's API is in beta.
+The CLI learns a key's editor from the API on its first call. On a v3 key:
+
+- `--template-id`, `--brand-id` and `--preset-id` are optional (left out: the post type's starting slides,
+  no brand, Nitro AI's own judgement);
+- `--theme` sets colours and fonts on any generate, import or edit, and on `brand create | update`;
+  `--aspect-ratio` (`4:5`, `9:16`, `1:1`, ...) sets a generate's or import's size over the template's (4:5 without
+  one); `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
+- `--generate-images` makes AI pictures, 10 a post at most: they fill the layouts' empty photo spots first, and
+  a slide that shows a picture keeps it;
+- video settings are made in the app's editor.
+
+```bash
+postnitro carousel generate --context "Why small bakeries should post daily" --slide-count 6 --aspect-ratio 9:16 \
+  --theme '{"colors":{"primary":"#076C5C","background":"#FFF8F0"},"fonts":{"heading":"Poppins"}}' --wait
+
+# A template a client: a built-in one copied with the client's colours and fonts
+postnitro template create --name "Acme" --base-template-id <id> --theme @acme-theme.json
+postnitro template get <id>
+postnitro template update <id> --theme '{"colors":{"accent":"#FF6B00"}}'   # --theme null resets it
+postnitro template duplicate <id> --name "Acme (winter)"
+postnitro template delete <id> --yes   # designs made from it are kept
+
+# A picture with no public link: its url goes in a slide's image or background_image
+postnitro media upload ./photo.jpg
+
+# The media library, and how much of the plan's storage is used; a file deleted to free it
+postnitro media list --type image
+postnitro media delete <id> --yes     # --force too when a post still shows it
+```
+
+Templates, brands and pictures stay in the key's workspace: give each client its own workspace and key.
+
+#### `postnitro v3`: designs as HTML
+
+What only a v3 design does, through the Embed API's `/v3` routes: read its slides as HTML, write them back,
+run the editor's commands on it, export it. Each prints the API's JSON.
+
+```bash
+postnitro v3 templates --post-type carousel            # the templates (a classic editor one works too, in its look)
+postnitro v3 layouts --template-id <id>                # its slide layouts and the roles a role map fills
+postnitro v3 create --post-type carousel --template-id <id> --slides @slides.json   # free
+postnitro v3 generate --context "Why small bakeries should post daily" --slide-count 6   # the plan's AI tokens
+
+# The round trip: each slide's HTML in a folder, edited, and only the changed slides written back
+postnitro v3 get <designId> --out ./post
+postnitro v3 write <designId> --from ./post            # a new slide-*.html is added at the end
+postnitro v3 write <designId> --slide 2 --html ./two.html --revision 4
+
+postnitro v3 commands                                  # the editor's commands, with their arguments
+postnitro v3 run <designId> --commands '[{"name":"set_content","args":{"id":"n_12","content":"New words"}}]'
+
+postnitro v3 export <designId> --format pdf --download ./post.pdf   # pdf | png (a ZIP) | mp4 (waits, --fps 60)
+postnitro v3 list --source api
+
+# Made, then scheduled (or a draft); a design made before: schedule create --v3-design-id <designId>
+postnitro v3 generate-and-schedule --context "Our winter menu" --status SCHEDULED --scheduled-at 2027-01-05T09:00:00Z \
+  --selected-accounts '["<accountId>"]' --post-content '{"common":"New menu out now"}'
+```
+
+`--slides` (JSON or `@file.json`) takes each slide as an import slide (`{"heading": …}`), a role map
+(`{"preset": "stats", "roles": {…}}`) or HTML (`{"html": "<section>…</section>"}`), mixed as needed. `--revision`
+refuses a write when the design was saved since it was read (in the editor too); `--from` uses the revision the
+folder was read at.
+
+**v2 keys** make designs in the classic editor, whose API is deprecated and stops on 1 March 2027. The CLI says so
+once a day on stderr; `POSTNITRO_NO_DEPRECATION=1` hides it. To move to v3, make a new key in PostNitro's Embed
+settings on a plan with v3 keys: the same commands keep working
+([Moving to v3 keys](https://postnitro.ai/docs/embed/api/v3-migration)).
 
 ### Brand Kits
 
@@ -365,7 +439,7 @@ postnitro brand create --data '{"name":"PostNitro","handle":"@postnitroai","imag
 postnitro brand update <id> ...same as create...
 ```
 
-Toggle what's rendered on slides with `--no-show-name`, `--no-show-handle`, `--no-show-image`.
+Toggle what's rendered on slides with `--no-show-name`, `--no-show-handle`, `--no-show-image`. On a v3 key, `--theme` gives the brand colours and fonts for v3 designs.
 
 ---
 

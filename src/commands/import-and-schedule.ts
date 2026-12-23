@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { v3Extras } from "../lib/v3.js";
 import { PostNitroApiError, extractDesignId } from "../lib/client.js";
 import { printResult, failWith, action } from "../lib/output.js";
 import {
@@ -73,6 +74,7 @@ export function registerImportAndScheduleCommand(program: Command): void {
           const slide = await resolveImageSlide(opts.slide, opts.slidesFile, { inline: "--slide", file: "--slides-file" });
           importRequest = {
             postType: "IMAGE",
+            ...(await v3Extras(opts)),
             templateId: defaults.templateId,
             brandId: defaults.brandId,
             responseType,
@@ -85,7 +87,8 @@ export function registerImportAndScheduleCommand(program: Command): void {
           importRequest = isVideo
             ? {
                 postType: "VIDEO",
-                templateId: defaults.templateId,
+                ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
                 brandId: defaults.brandId,
                 responseType,
                 requestorId: opts.requestorId,
@@ -95,7 +98,8 @@ export function registerImportAndScheduleCommand(program: Command): void {
               }
             : {
                 postType: "CAROUSEL",
-                templateId: defaults.templateId,
+                ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
                 brandId: defaults.brandId,
                 responseType,
                 requestorId: opts.requestorId,

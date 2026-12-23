@@ -43,6 +43,22 @@ postnitro brand update <id> ...same as create...
 ```
 `--data` (inline JSON object) overrides `--file`, which overrides the individual flags.
 
+On a v3 key, `template list` gives each template's `version`: v3 ones first, then the classic editor's (`2`, `deprecated`), which still work, in their look. `brand create | update` also take `--theme <json|@file>` (`null` clears it).
+
+## template and media (v3 keys only)
+
+```
+postnitro template create --name <name> (--base-template-id <id> | --post-type CAROUSEL|IMAGE|VIDEO) [--theme <json|@file>]
+postnitro template get <id>
+postnitro template update <id> [--name <name>] [--theme <json|@file|null>]
+postnitro template duplicate <id> [--name <name>]
+postnitro template delete <id> --yes                               # designs made from it are kept
+postnitro media upload <file>                                      # .png .jpg .gif .webp .avif, 10 MB at most
+postnitro media list [--type image|vector|audio|video] [--page <n>] [--limit <n>]   # with the storage used
+postnitro media delete <id> --yes [--force]
+```
+`--theme`: `{"colors":{"primary":"#076C5C"},"fonts":{"heading":"Poppins"}}`. `media delete` is refused while a scheduled post uses the file, or a post, template or brand shows it (`--force` deletes it from those).
+
 ## carousel
 
 ```
@@ -137,7 +153,7 @@ postnitro post output <embedPostId>              # the edit's output
 - `edit` **replaces every slide**, in place: the design keeps its `designId` and name, and its template's look and size and its brand unless `--template-id` or `--brand-id` gives new ones; a video keeps its style and audio unless the flags change them. Anything scheduled with it shows the edit.
 - `--file` takes the slides (array or object, bare or under `slides`), so `get`'s output, changed, goes straight back; only its `slides` are read. `--slides` takes the same inline.
 - `--response-type` defaults to `DESIGN`; saved defaults don't apply, the template and brand included. The API checks it against the design's type (`MP4`/`DESIGN` for a video).
-- Costs **1 credit per slide** sent. A post still being made has no design yet: it's refused (`422`) until it completes. A slide whose title is off comes back without a `heading`, which import requires: add one.
+- Free on a v3 key; costs **1 credit per slide** sent on a v2 key. A post still being made has no design yet: it's refused (`422`) until it completes. A slide whose title is off comes back without a `heading`, which import requires: add one.
 
 ## audio
 
@@ -166,7 +182,7 @@ Opt-in AI image generation, available on **every** generate/import command (caro
 - `--image-context` is required whenever image generation is enabled — the CLI fails fast if it's missing.
 - The two enums are validated client-side (fails fast on a bad value).
 - **Best-effort:** the post still completes if image generation fails or isn't permitted. With `--wait`, the result includes `imageGeneration` (the `GENERATE_IMAGES` job step); a `FAILED` status there (e.g. free plan, or over the org's AI-image quota) means the post completed without images. Without `--wait`, the step appears in `status` logs.
-- **Credits:** AI images consume the organization's **separate AI-image quota** — the post's slide-based `credits` are unchanged. Free plans cannot generate AI images.
+- **Credits:** AI images consume the organization's **separate AI-image quota** — what the post itself costs is unchanged. Free plans cannot generate AI images.
 - Adds latency (real images are rendered); keep polling `status` until `COMPLETED`.
 
 ## social
@@ -184,7 +200,7 @@ postnitro social disconnect <id> --yes # destructive
 ```
 postnitro schedule list --from <date> --to <date> [--accounts <id,id>] [--with-analytics]
 postnitro schedule create --status DRAFT|SCHEDULED --scheduled-at <iso>
-                          [--design-id <id>] [--file <json>]
+                          [--design-id <id> | --v3-design-id <id>] [--file <json>]
                           [--post-content <json>] [--selected-accounts <json>]
                           [--instagram-post-settings <json>] [--tiktok-post-settings <json>]
                           [--linkedin-post-settings <json>] [--threads-post-settings <json>]
@@ -195,7 +211,7 @@ postnitro schedule update <id> ...same flags as create...   # REPLACES state
 postnitro schedule delete <id> --yes
 ```
 - **`schedule delete` is destructive:** it permanently cancels and removes the scheduled post — this cannot be undone. Requires `--yes`.
-- Requires either `--design-id` or non-empty `--post-content`.
+- Requires either `--design-id` (or, for a v3 design, `--v3-design-id`) or non-empty `--post-content`. On a v3 key, `--design-id` is taken as a v3 design's too.
 - `--scheduled-at` must be a **future** ISO-8601 datetime (trailing `Z`).
 - Inline JSON flags override the same field in `--file`.
 - `--accounts <id,id>` (list only) filters by social account — comma-separated IDs from `postnitro social list`. It filters **posts**, not the accounts within them: a post targeting two platforms is returned when you filter by either, and it still reports every account it targets. Unknown IDs match nothing rather than erroring.
@@ -230,6 +246,32 @@ Imports your own content → waits → schedules in one call (the import-side co
 > **Flag note:** here `--file` is the **schedule body** (postContent/accounts/settings), matching `generate-and-schedule` — so slide content comes from `--slides` / `--slide` / `--slides-file`, not `--file`.
 
 Also accepts the [AI image generation](#ai-image-generation-generateimages) flags. On scheduling failure the error includes the `designId` so you can retry `schedule create` without re-importing.
+
+## v3 (v3 keys only)
+
+```
+postnitro v3 create [--post-type carousel|image|video] [--template-id <id>] [--brand-id <id> | --no-brand]
+                    [--name <name>] [--size <WxH> | --aspect-ratio <ratio>] [--theme <json|@file>]
+                    [--slides <json|@file>] [--requestor-id <id>]                      # free
+postnitro v3 generate --context <text> [--type text|article|x] [--instructions <text>] [--preset-id <id>]
+                      [--slide-count <1-20>] [ ...create's flags but --slides... ]     # the plan's AI tokens
+postnitro v3 generate-and-schedule ...generate's flags... --status DRAFT|SCHEDULED --scheduled-at <iso>
+                      [--file <json>] [--post-content] [--selected-accounts] [--*-post-settings] [--post-settings]
+postnitro v3 get <id> [--view html|json|all] [--slides <1,2|s_3>] [--out <dir>]        # free
+postnitro v3 write <id> [--slide <n|id> --html <file>]... [--add <file>]... [--from <dir>] [--revision <n>]
+postnitro v3 run <id> --commands <json|@file> [--revision <n>]                         # free
+postnitro v3 export <id> --format pdf|png|mp4 [--fps 30|60] [--download <path>] [--no-wait] [--timeout <s>]
+postnitro v3 export-status <id> <embedPostId> [--download <path>]
+postnitro v3 list [--source api|editor|ai] [--page] [--limit]
+postnitro v3 templates [--post-type] [--page] [--limit]
+postnitro v3 layouts [--template-id <id> | --post-type <type>]      # alias: presets
+postnitro v3 commands
+```
+- `--slides`: a list (or `{"slides": [...]}`), each an import slide (`heading`, `sub_heading`, `description`, `cta_button`, `image`, `background_image`, `background_color`, `text_color`, `items`), a role map (`{"preset", "roles"}` from `v3 layouts`) or `{"html"}`. Left out: the template's slides.
+- `get --out dir` writes `slide-N.html` for each slide and `design.json` (the design, its revision and each file's slide). `write --from dir` sends only the files changed since, and adds new `slide-*.html` files at the end; it reads the folder again afterwards. Deleting a file leaves its slide: use `v3 run` with `delete_slides`.
+- `--revision`: refused with a 409 (`code: conflict`) when the design was saved since that revision (in the editor too). Read it again.
+- `export --format mp4` waits for the render, its progress on stderr; `--no-wait` answers with the `embedPostId` for `export-status`. An export counts as a download on the plan.
+- `generate-and-schedule` reads the schedule's inputs first, so a mistake there costs nothing; if scheduling fails after the post is made, the error names the design to retry with `schedule create --v3-design-id`.
 
 ---
 

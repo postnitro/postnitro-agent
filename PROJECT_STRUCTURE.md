@@ -9,7 +9,9 @@ src/
 ├── commands/                    # One file per command group; each exports a register*Commands(program) fn
 │   ├── auth.ts                  # auth set-key | status | clear
 │   ├── defaults.ts              # defaults get | set
-│   ├── template.ts              # template list
+│   ├── template.ts              # template list | create | get | update | duplicate | delete
+│   ├── media.ts                 # media upload | list | delete (v3 keys)
+│   ├── v3.ts                    # v3 create | generate | generate-and-schedule | get | write | run | export | list | templates | layouts | commands
 │   ├── brand.ts                 # brand list | get | create | update
 │   ├── preset.ts                # preset list
 │   ├── carousel.ts              # carousel import-template | generate | import | status | output
@@ -25,6 +27,7 @@ src/
     ├── slide-input.ts           # Shared slide parsing: resolveCarouselSlides (array), resolveImageSlide (object)
     ├── schedule-input.ts        # Shared schedule JSON options + body merge (used by schedule & the *-and-schedule commands)
     ├── schedule-warnings.ts     # Soft validation warnings + deriveDocumentTitle
+    ├── v3.ts                    # What only v3 keys take: --theme, --aspect-ratio, --slide-count
     ├── json-file.ts             # readJsonFile helper
     ├── output.ts                # printResult (stdout), failWith (stderr), action() error wrapper
     └── types.ts                 # Shared request/response TypeScript interfaces

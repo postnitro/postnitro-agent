@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { v3Extras } from "../lib/v3.js";
 import { printResult, action } from "../lib/output.js";
 import {
   clientFor,
@@ -62,6 +63,7 @@ export function registerVideoCommands(program: Command): void {
     .option("--template-id <id>", "Template ID (falls back to saved default, or auto-selects if only one exists)")
     .option("--brand-id <id>", "Brand ID (falls back to saved default, or auto-selects if only one exists)")
     .option("--preset-id <id>", "AI preset ID (falls back to saved default, or auto-selects if only one exists)")
+    .option("--slide-count <n>", "v3 keys only: how many slides Nitro AI makes (1 to 20; 5 by default)")
     .option("--response-type <type>", "Output format: MP4 | DESIGN (default DESIGN — skips rendering)")
     .option("--requestor-id <id>", "Optional custom tracking ID")
     .option("--wait", "Poll until generation completes and print the final output", false);
@@ -71,7 +73,7 @@ export function registerVideoCommands(program: Command): void {
       // The response type is resolved separately (a video can't be PDF/PNG), so it
       // is withheld from the shared defaults resolver.
       const defaults = await resolveDefaultsFor(client, apiKey, { ...opts, responseType: undefined }, true);
-      if (!defaults.presetId) {
+      if (!defaults.presetId && !defaults.v3) {
         throw new Error("Missing --preset-id. Provide it or save a default via `postnitro defaults set`.");
       }
 
@@ -81,7 +83,8 @@ export function registerVideoCommands(program: Command): void {
       const usedDefaults = { ...defaults, responseType };
       const initResponse = await client.initiateGenerate({
         postType: "VIDEO",
-        templateId: defaults.templateId,
+        ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
         brandId: defaults.brandId,
         presetId: defaults.presetId,
         responseType,
@@ -134,7 +137,8 @@ export function registerVideoCommands(program: Command): void {
       const usedDefaults = { ...defaults, responseType };
       const initResponse = await client.initiateImport({
         postType: "VIDEO",
-        templateId: defaults.templateId,
+        ...(await v3Extras(opts)),
+            templateId: defaults.templateId,
         brandId: defaults.brandId,
         responseType,
         requestorId: opts.requestorId,

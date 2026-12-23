@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+PostNitro v3 (beta): the same commands make designs in the v3 editor on a v3 key, and `postnitro v3` works on them as HTML.
+
+### Added
+
+- **v3 keys.** The CLI learns a key's editor from the API. On a v3 key, `--template-id`, `--brand-id` and `--preset-id` are optional, and generate and import take `--theme` (colours and fonts) and `--aspect-ratio`; generate takes `--slide-count`, `post edit` and `brand create | update` take `--theme`, and slides take `background_color` and `text_color`. `--generate-images` works too, 10 a post at most.
+- **`postnitro v3`**: `create` and `generate` a design; `get --out <dir>` and `write --from <dir>` for its slides as HTML; `run` for the editor's commands; `export` to a PDF, PNGs in a ZIP or an MP4, with `--download`; `generate-and-schedule`; and the lists: `list`, `templates`, `layouts`, `commands`.
+- **`template create | get | update | duplicate | delete`** for the workspace's own templates. `delete` needs `--yes`.
+- **`media upload | list | delete`** for pictures with no public link, and how much of the plan's storage is used. `delete` needs `--yes`.
+- **`schedule create --v3-design-id`** schedules a v3 design.
+- **`template list`** gives each template's `version` on a v3 key.
+
+### Deprecated
+
+- **v2 keys stop on 1 March 2027.** The API's notice is printed on stderr once a day; `POSTNITRO_NO_DEPRECATION=1` hides it. See [Moving to v3 keys](https://postnitro.ai/docs/embed/api/v3-migration).
+
+### Notes
+
+- v3 keys come with the Creator+ and Team+ plans, and with any paid plan that still has an API credits pack. They use no API credits: imports and edits are free, and what Nitro AI writes takes the plan's AI tokens.
+
 ## [1.7.2] - 2026-12-10
 
 Examples for reading a post's analytics.
