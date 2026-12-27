@@ -21,9 +21,12 @@ export async function parseTheme(value: string | undefined, flag = "--theme"): P
   return parsed as ThemeInput;
 }
 
-/** `theme` and, for generate, `slideCount` from a command's options, sent only when given. */
 const RATIOS = ["1:1", "4:5", "3:4", "2:3", "9:16", "4:3", "16:9"] as const;
 
+/** The most slides a v3 design has on the plans with the API, as the web app has it. */
+export const MAX_V3_SLIDES = 50;
+
+/** `theme` and, for generate, `slideCount` from a command's options, sent only when given. */
 export async function v3Extras(opts: Record<string, any>): Promise<V3Extras> {
   const theme = await parseTheme(opts.theme);
   const extras: V3Extras = {};
@@ -35,7 +38,7 @@ export async function v3Extras(opts: Record<string, any>): Promise<V3Extras> {
   }
   if (opts.slideCount !== undefined) {
     const count = Number(opts.slideCount);
-    if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error(`--slide-count must be a whole number from 1 to 20, not "${opts.slideCount}".`);
+    if (!Number.isInteger(count) || count < 1 || count > MAX_V3_SLIDES) throw new Error(`--slide-count must be a whole number from 1 to ${MAX_V3_SLIDES}, not "${opts.slideCount}".`);
     extras.slideCount = count;
   }
   return extras;
