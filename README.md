@@ -412,7 +412,7 @@ postnitro v3 export <designId> --format pdf --download ./post.pdf   # pdf | png 
 postnitro v3 list --source api
 
 # Made, then scheduled (or a draft); a design made before: schedule create --v3-design-id <designId>
-postnitro v3 generate-and-schedule --context "Our winter menu" --status SCHEDULED --scheduled-at 2027-01-05T09:00:00Z \
+postnitro v3 generate-and-schedule --post-type carousel --context "Our winter menu" --status SCHEDULED --scheduled-at 2027-01-05T09:00:00Z \
   --selected-accounts '["<accountId>"]' --post-content '{"common":"New menu out now"}'
 ```
 

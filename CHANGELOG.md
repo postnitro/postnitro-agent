@@ -5,11 +5,17 @@ All notable changes to the PostNitro CLI are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.9.0] - 2026-12-28
+
+Up to 50 slides in a v3 design.
 
 ### Changed
 
-- **`--slide-count` takes up to 50** (20 before), the most slides a v3 design has on the plans with the API.
+- **`--slide-count` takes up to 50** (20 before), the most slides a v3 design has on the plans with the API. A post that long takes about a minute.
+
+### Fixed
+
+- **The README's `v3 generate` and `v3 generate-and-schedule` examples** name a post type. Without one or a template the API refuses them, so they failed when copied.
 
 ## [1.8.0] - 2026-12-24
 
