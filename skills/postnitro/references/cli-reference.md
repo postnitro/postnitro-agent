@@ -254,7 +254,8 @@ postnitro v3 create [--post-type carousel|image|video] [--template-id <id>] [--b
                     [--name <name>] [--size <WxH> | --aspect-ratio <ratio>] [--theme <json|@file>]
                     [--slides <json|@file>] [--requestor-id <id>]                      # free
 postnitro v3 generate --context <text> [--type text|article|x] [--instructions <text>] [--preset-id <id>]
-                      [--slide-count <1-20>] [ ...create's flags but --slides... ]     # the plan's AI tokens
+                      [--slide-count <1-50>] [ ...create's flags but --slides... ]     # the plan's AI tokens
+                                              # create and generate need --post-type or --template-id
 postnitro v3 generate-and-schedule ...generate's flags... --status DRAFT|SCHEDULED --scheduled-at <iso>
                       [--file <json>] [--post-content] [--selected-accounts] [--*-post-settings] [--post-settings]
 postnitro v3 get <id> [--view html|json|all] [--slides <1,2|s_3>] [--out <dir>]        # free

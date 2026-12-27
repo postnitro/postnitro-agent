@@ -99,7 +99,7 @@ function addGenerateOptions(command: Command): Command {
     .option("--type <type>", "text | article | x", "text")
     .option("--instructions <text>", "How to write it")
     .option("--preset-id <id>", "An AI preset: its platform, tone, audience, language and slide count")
-    .option("--slide-count <n>", "How many slides (1 to 20; 5 by default)");
+    .option("--slide-count <n>", "How many slides (1 to 50; 5 by default)");
 }
 
 function addDesignOptions(command: Command): Command {

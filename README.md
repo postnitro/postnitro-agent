@@ -363,7 +363,7 @@ The CLI learns a key's editor from the API on its first call. On a v3 key:
   no brand, Nitro AI's own judgement);
 - `--theme` sets colours and fonts on any generate, import or edit, and on `brand create | update`;
   `--aspect-ratio` (`4:5`, `9:16`, `1:1`, ...) sets a generate's or import's size over the template's (4:5 without
-  one); `--slide-count` sets how many slides `generate` makes (1 to 20; 5 by default);
+  one); `--slide-count` sets how many slides `generate` makes (1 to 50; 5 by default);
 - `--generate-images` makes AI pictures, 10 a post at most: they fill the layouts' empty photo spots first, and
   a slide that shows a picture keeps it;
 - video settings are made in the app's editor.
@@ -398,7 +398,7 @@ run the editor's commands on it, export it. Each prints the API's JSON.
 postnitro v3 templates --post-type carousel            # the templates (a classic editor one works too, in its look)
 postnitro v3 layouts --template-id <id>                # its slide layouts and the roles a role map fills
 postnitro v3 create --post-type carousel --template-id <id> --slides @slides.json   # free
-postnitro v3 generate --context "Why small bakeries should post daily" --slide-count 6   # the plan's AI tokens
+postnitro v3 generate --post-type carousel --context "Why small bakeries should post daily" --slide-count 6   # the plan's AI tokens
 
 # The round trip: each slide's HTML in a folder, edited, and only the changed slides written back
 postnitro v3 get <designId> --out ./post
